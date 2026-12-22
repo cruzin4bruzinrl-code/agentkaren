@@ -1,6 +1,6 @@
 // Agentkåren service worker – nätverk först, så appen alltid uppdaterar sig själv
-const C='agentkaren-v20';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png'])))});
+const C='agentkaren-v21';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png','assets/nordic-bg.webp','assets/pixel-bg.webp'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
