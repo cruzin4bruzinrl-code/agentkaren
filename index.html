@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Manrope:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Manrope:wght@400;500;600;700&family=Press+Start+2P&family=VT323&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#07080d;--ink:#eef1ff;--mut:#9aa3c7;--dim:#6b7398;
@@ -285,46 +285,140 @@ details.adv summary{cursor:pointer;color:var(--acc);font-weight:600;padding:.8re
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 110px);transform:translateX(-50%);z-index:70;background:rgba(20,24,44,.95);border:1px solid var(--line);padding:.7rem 1.1rem;border-radius:99px;font-size:.88rem;animation:fadein .3s;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (min-width:820px){.tiles{grid-template-columns:repeat(3,1fr)}#home,#mission{max-width:820px;margin:0 auto;left:0;right:0}}
+
+/* ================= FILMKONTORET ================= */
+.top{background:none;padding:calc(var(--st) + 10px) 14px 8px}
+.top .brand h1{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.top .brand small,.top .brand .mark{display:none}
+.ib{width:42px;height:42px;border-radius:50%;background:rgba(10,12,20,.45);border-color:rgba(255,255,255,.14)}
+.scrim{height:38%;background:linear-gradient(to top,rgba(5,6,10,.75),transparent)}
+.grain{position:fixed;inset:-50%;z-index:4;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}}
+.leak{position:fixed;z-index:4;pointer-events:none;width:70vmax;height:70vmax;border-radius:50%;top:-35vmax;right:-30vmax;background:radial-gradient(circle,rgba(255,170,90,.16),transparent 60%);mix-blend-mode:screen;animation:leak 9s ease-in-out infinite alternate}
+body.px .leak{background:radial-gradient(circle,rgba(120,150,255,.12),transparent 60%)}
+@keyframes leak{to{transform:translate(-6vmax,5vmax) scale(1.1);opacity:.6}}
+
+/* dialogruta */
+#dlg{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:0 12px calc(var(--sb) + 12px);transition:transform .55s var(--ease),opacity .4s}
+#dlg.away{transform:translateY(110%);opacity:0;pointer-events:none}
+.dbox{position:relative;max-width:720px;margin:0 auto;padding:22px 18px 16px;margin-top:44px}
+.dport{position:absolute;left:14px;top:-58px;width:96px;height:96px;overflow:hidden;z-index:2;transition:transform .4s var(--ease)}
+.dport img{width:100%;height:170%;object-fit:cover;object-position:50% 0;display:block}
+.dname{position:absolute;left:120px;top:-20px;z-index:2;display:flex;align-items:center;gap:.5rem;padding:.42rem .9rem}
+.dname::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--c,#86a8ff);box-shadow:0 0 8px var(--c,#86a8ff)}
+.dtop{display:flex;align-items:center;gap:8px;min-height:14px;margin:0 0 .35rem 104px}
+.dsteps{display:flex;gap:4px;flex:1}.dsteps i{flex:1;height:4px;border-radius:9px;opacity:.25;background:currentColor}
+.dsteps i.on{opacity:.9}.dsteps i.cur{opacity:.9;animation:blink 1s infinite}
+.dtime{font-size:.72rem;opacity:.7}
+.dtext{min-height:3.2em;max-height:34vh;overflow-y:auto;line-height:1.45;cursor:pointer;margin-top:.4rem;white-space:pre-wrap}
+.dtext .more{display:inline-block;margin-left:.3rem;animation:blink 1s infinite}
+.dwait{display:none;gap:5px;margin-top:.5rem}.dwait.on{display:flex}
+.dwait i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;animation:blink 1s infinite}.dwait i:nth-child(2){animation-delay:.2s}.dwait i:nth-child(3){animation-delay:.4s}
+.dchoices{display:grid;gap:8px;margin-top:.8rem}
+.dchoices.two{grid-template-columns:1fr 1fr}
+.dchoices button{display:flex;align-items:center;gap:.55rem;text-align:left;padding:.8rem .9rem;font-size:.95rem;line-height:1.25;animation:rise .45s var(--ease) both}
+.dchoices button svg{width:1.15rem;height:1.15rem;flex:0 0 auto;opacity:.85}
+.drow{display:flex;gap:8px;align-items:flex-end;margin-top:.8rem}
+.drow textarea{flex:1;min-height:52px;padding:14px 14px;font-size:1rem;line-height:1.35;max-height:7.5em;resize:none;outline:0}
+.dmic,.dgo{width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center}
+.dmic svg,.dgo svg{width:24px;height:24px}
+.dmic.rec{animation:recp 1.2s infinite}
+.dbar{display:flex;gap:8px;margin-top:.8rem}
+.dbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.7rem;font-size:.88rem;font-weight:600}
+
+/* --- tema: nordiskt (papper & trä) --- */
+.th-nordic .dbox{background:linear-gradient(180deg,#f7eedb,#efe1c4);color:#3a2514;border-radius:20px;border:2px solid #8b5c35;box-shadow:0 18px 50px -12px rgba(0,0,0,.7),inset 0 0 0 4px #f9f2e2,inset 0 0 0 5px rgba(139,92,53,.35),inset 0 -30px 60px -30px rgba(139,92,53,.25)}
+.th-nordic .dbox::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:.35;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(139,92,53,.08) 27px 28px)}
+.th-nordic .dtext{font-family:Lora,Georgia,serif;font-size:1.16rem}
+.th-nordic .dport{border-radius:50%;border:4px solid #8b5c35;background:#f3e6cc;box-shadow:0 8px 20px -6px rgba(0,0,0,.6),inset 0 0 0 2px #f9f2e2}
+.th-nordic .dname{background:linear-gradient(#8f5f37,#6f4626);color:#fbf1dc;border-radius:12px 12px 12px 4px;font:600 .74rem Sora;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.th-nordic .dchoices button{background:#efe0c0;border:1.5px solid #c7a676;border-radius:14px;color:#3a2514;font-family:Lora,serif;font-weight:500}
+.th-nordic .dchoices button:active{background:#e6d1a6}
+.th-nordic .dchoices button.hl{background:#8b5c35;color:#fbf1dc;border-color:#6f4626}
+.th-nordic .drow textarea{background:#fbf5e8;border:1.5px solid #c7a676;border-radius:16px;color:#3a2514;font-family:Lora,serif}
+.th-nordic .drow textarea::placeholder{color:#a08465}
+.th-nordic .dmic{border-radius:50%;background:linear-gradient(145deg,#a8703f,#6f4626);color:#fbf1dc;box-shadow:0 8px 18px -6px rgba(111,70,38,.8)}
+.th-nordic .dmic.rec{background:linear-gradient(145deg,#d0563f,#a83a2a)}
+.th-nordic .dgo{border-radius:50%;background:#3a2514;color:#fbf1dc}
+.th-nordic .dbar button{background:#efe0c0;border:1.5px solid #c7a676;border-radius:14px;color:#3a2514}
+.th-nordic .dbar .st{color:#a83a2a}
+.th-nordic .dsteps,.th-nordic .dtime,.th-nordic .dwait{color:#8b5c35}
+
+/* --- tema: pixel (16-bit RPG) --- */
+.th-pixel .dbox{background:#1c2142;color:#f4efdc;border-radius:0;box-shadow:0 0 0 4px #f4efdc,0 0 0 8px #2a1c12,0 18px 40px rgba(0,0,0,.6);margin-left:20px;margin-right:20px}
+.th-pixel .dtext{font-family:VT323,monospace;font-size:1.65rem;line-height:1.12}
+.th-pixel .dport{border-radius:0;background:#2b3263;box-shadow:0 0 0 4px #f4efdc,0 0 0 8px #2a1c12;left:8px;top:-62px}
+.th-pixel .dport img{image-rendering:pixelated}
+.th-pixel .dname{background:#2a1c12;color:#ffd76a;font:10px "Press Start 2P";letter-spacing:.06em;box-shadow:0 0 0 3px #f4efdc;left:122px;top:-26px}
+.th-pixel .dchoices button{background:transparent;border:0;color:#f4efdc;font-family:VT323,monospace;font-size:1.45rem;padding:.35rem .4rem;border-radius:0}
+.th-pixel .dchoices button svg{display:none}
+.th-pixel .dchoices button::before{content:"▶";font-size:.9rem;color:#ffd76a;opacity:0}
+.th-pixel .dchoices button:hover::before,.th-pixel .dchoices button:focus::before,.th-pixel .dchoices button:active::before{opacity:1;animation:blink .6s steps(1) infinite}
+.th-pixel .dchoices button{box-shadow:inset 0 -2px 0 rgba(244,239,220,.12)}
+.th-pixel .drow textarea{background:#0f1330;border:0;box-shadow:0 0 0 3px #f4efdc;border-radius:0;color:#f4efdc;font-family:VT323,monospace;font-size:1.45rem}
+.th-pixel .dmic,.th-pixel .dgo{border-radius:0;background:#ffd76a;color:#2a1c12;box-shadow:0 0 0 3px #2a1c12}
+.th-pixel .dmic.rec{background:#ff6a6a}
+.th-pixel .dbar button{background:#0f1330;border:0;box-shadow:0 0 0 3px #f4efdc;border-radius:0;color:#f4efdc;font-family:VT323,monospace;font-size:1.3rem}
+.th-pixel .dbar .st{color:#ff8a8a}
+.th-pixel .dsteps,.th-pixel .dtime,.th-pixel .dwait{color:#ffd76a}
+.th-pixel .dsteps i{border-radius:0}
+
+/* rapporten: ett papper som läggs fram */
+.sheet.paper .pn{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sheet.paper .grab{display:none}
+.doc{position:relative;margin:0 10px;border-radius:6px 6px 0 0;overflow:hidden;display:flex;flex-direction:column;min-height:0;max-height:88dvh;animation:paperIn .7s var(--ease)}
+@keyframes paperIn{from{transform:translateY(40px) rotate(-2deg);opacity:0}}
+.th-nordic .doc{background:#fbf6ea;color:#2f2013;box-shadow:0 -20px 60px -10px rgba(0,0,0,.7)}
+.th-nordic .doc::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(80,110,160,.10) 31px 32px),linear-gradient(90deg,transparent 30px,rgba(200,80,80,.18) 30px 31.5px,transparent 31.5px)}
+.th-pixel .doc{background:#1c2142;color:#f4efdc;border-radius:0;box-shadow:0 0 0 4px #f4efdc,0 0 0 8px #2a1c12;margin:8px 18px 0}
+.doc .dhd{position:relative;padding:22px 20px 10px 46px;display:flex;align-items:flex-start;gap:10px}
+.th-pixel .doc .dhd{padding-left:20px}
+.doc .dhd h3{flex:1;font-family:Lora,serif;font-weight:600;font-size:1.5rem;line-height:1.2}
+.th-pixel .doc .dhd h3{font:14px/1.5 "Press Start 2P";color:#ffd76a}
+.doc .dsub{font-size:.8rem;opacity:.65;margin-top:.3rem;font-family:Manrope}
+.doc .dx{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.07);flex:0 0 auto}
+.th-pixel .doc .dx{border-radius:0;background:#0f1330;box-shadow:0 0 0 2px #f4efdc}
+.doc .stamp{position:absolute;right:62px;top:18px;transform:rotate(-12deg);border:3px solid #b8332a;color:#b8332a;font:700 .8rem Sora;letter-spacing:.2em;padding:.25rem .55rem;border-radius:6px;opacity:.75;animation:stamp .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.4);opacity:0}}
+.th-pixel .doc .stamp{display:none}
+.doc .dbody{position:relative;overflow-y:auto;padding:4px 20px calc(var(--sb) + 20px) 46px;overscroll-behavior:contain}
+.th-pixel .doc .dbody{padding-left:20px}
+.th-nordic .doc .md{font-family:Lora,Georgia,serif;font-size:1.08rem;line-height:1.75}
+.th-nordic .doc .md h2,.th-nordic .doc .md h3{font-family:Lora,serif;color:#5a3418}
+.th-nordic .doc .md a{color:#1d5fa8}
+.th-nordic .doc .md th{background:rgba(139,92,53,.12)}.th-nordic .doc .md td,.th-nordic .doc .md th{border-color:rgba(139,92,53,.25)}.th-nordic .doc .tw{border-color:rgba(139,92,53,.3);background:rgba(255,255,255,.5)}
+.th-nordic .doc .md code{background:rgba(139,92,53,.12)}
+.th-pixel .doc .md{font-size:1rem}
+.doc .racts{margin:.4rem 0 1rem}
+.th-nordic .doc .racts button{background:#f1e6cf;border:1.5px solid #d4b88d;color:#5a3418}.th-nordic .doc .racts button svg{color:#5a3418}
+.th-pixel .doc .racts button{border-radius:0;background:#0f1330;border:0;box-shadow:0 0 0 2px #f4efdc;color:#f4efdc}.th-pixel .doc .racts button svg{color:#ffd76a}
+.th-nordic .doc .files button{background:#e9f3e9;border-color:#8fb48f;color:#2e5a2e}
+.th-nordic .doc .rtask{background:rgba(139,92,53,.07);border-color:rgba(139,92,53,.2);color:#6b4a2c}
+.th-pixel .doc .rtask{border-radius:0;background:#0f1330;border:0;color:#c9c3ad}
+
 </style>
 </head>
 <body class="home">
 <div id="boot"><div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M5 19l2.5-2.5M16.5 7.5 19 5"/></svg></div></div>
 <div id="office"></div>
-<div class="scrim"></div>
-
+<div class="scrim"></div><div class="leak"></div><div class="grain"></div>
 <header class="top">
-  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M5 19l2.5-2.5M16.5 7.5 19 5"/></svg></div><div><h1>Agentkåren</h1><small>Ditt AI-team</small></div></div>
+  <div class="brand"><div><h1>Agentkåren</h1></div></div>
   <div class="sp"></div>
   <span id="prov">–</span>
   <button class="ib press" id="bHist" aria-label="Historik"></button>
   <button class="ib press" id="bSet" aria-label="Inställningar"></button>
 </header>
-
-<section id="home" class="layer">
-  <div class="hello"><div class="eyebrow" id="greet">God dag</div><h2>Vad ska teamet <em>göra åt dig</em>?</h2></div>
-  <div class="tiles" id="tiles"></div>
-  <div class="recent" id="recent"></div>
-</section>
-
-<section id="mission" class="layer hide">
-  <div class="mcard">
-    <div class="mtop"><span class="dot"></span><span>Teamet jobbar</span><span class="num" id="mTime">0:00</span></div>
-    <div class="mtask" id="mTask"></div>
-    <div class="msay"><div class="av" id="mAv">C</div><p id="mSay">Chefen läser ditt uppdrag…</p></div>
-    <div class="steps" id="mSteps"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="slabel"><span>Steg <b class="num" id="mStepN">1</b> av 5</span><b id="mStepL">Förstår uppdraget</b></div>
-    <div class="wait" id="mWait"><i></i><span>Väntar på AI-svar… <b class="num" id="mWaitT">0 s</b></span></div>
-    <div class="mbtns"><button class="press" id="bLog"></button><button class="press st" id="bStop"></button></div>
-  </div>
-</section>
-
-<footer id="dock" class="layer">
-  <div class="cbox">
-    <button id="mic" class="press" aria-label="Tala in uppdrag"></button>
-    <div class="inwrap"><textarea id="inp" rows="1" placeholder="Skriv eller prata…"></textarea><button id="send" class="press" aria-label="Skicka" disabled></button></div>
-  </div>
-</footer>
-
+<div id="dlg"><div class="dbox">
+  <div class="dport"><img id="dImg" alt=""></div>
+  <div class="dname" id="dName">Chef</div>
+  <div class="dtop"><div class="dsteps" id="dSteps"></div><span class="dtime num" id="dTime"></span></div>
+  <div class="dtext" id="dText"></div>
+  <div class="dwait" id="dWait"><i></i><i></i><i></i></div>
+  <div class="dchoices" id="dCh"></div>
+  <div class="drow" id="dRow"><textarea id="inp" rows="1" placeholder="Skriv här…"></textarea><button class="dmic press" id="mic" aria-label="Prata"></button><button class="dgo press" id="send" aria-label="Skicka"></button></div>
+  <div class="dbar" id="dBar"><button class="press" id="bLog"></button><button class="press st" id="bStop"></button></div>
+</div></div>
 <div class="sheet" id="sheet"><div class="bk"></div><div class="pn"><div class="grab"></div><div id="sheetIn" style="display:flex;flex-direction:column;min-height:0"></div></div></div>
 <div id="log" hidden></div>
 
@@ -626,7 +720,7 @@ function note({text}){NOTES.push(clean(text));window.OFFICE?.notes(NOTES);return
 /* ========== Agenter ========== */
 const BASE_TOOLS=['search','read_page','scrape','links','fetch_json','run_js','save_file','image','note'];
 const AG={
-  chef:{name:'Chef',emoji:'🧭',c:'#8ab4ff',role:'Du är Chef och leder ett team av AI-agenter. Du kan lösa ALLA typer av uppdrag. Planera, dela upp i deluppdrag, delegera till rätt specialist (gärna parallellt), granska rapporterna och leverera ett komplett, välformaterat slutsvar. Enkla saker löser du själv direkt. Saknas en specialist anställer du en ny genom delegate med nytt agentnamn och role.',tools:[...BASE_TOOLS,'delegate','delegate_parallel','ask_user','remember']},
+  chef:{name:'Chef',emoji:'🧭',c:'#8ab4ff',role:'Du är Chef och leder ett team av AI-agenter. Du kan lösa ALLA typer av uppdrag. Planera, dela upp i deluppdrag, delegera till rätt specialist (gärna parallellt), granska rapporterna och leverera ett komplett, välformaterat slutsvar. Enkla saker löser du själv direkt. Saknas en specialist anställer du en ny genom delegate med nytt agentnamn och role.',tools:[...BASE_TOOLS,'delegate','delegate_parallel','ask_user','remember',...(window.Phone?['phone']:[])]},
   forskare:{name:'Forskare',emoji:'🔎',c:'#7ef0c1',role:'Du är Forskare. Du söker på webben, läser flera källor, korskontrollerar fakta och rapporterar koncist med käll-URL:er.',tools:['search','read_page','links','fetch_json','note']},
   skrapare:{name:'Skrapare',emoji:'🕷️',c:'#ffb86b',role:'Du är Skrapare. Du extraherar strukturerad data från webbsidor. Strategi: läs sidan eller använd scrape med html-attr för att hitta struktur, välj precisa CSS-selektorer, extrahera, städa med run_js, spara som CSV/JSON med save_file. Hitta och använd gärna öppna API:er/RSS.',tools:['search','read_page','scrape','links','fetch_json','run_js','save_file','note']},
   analytiker:{name:'Analytiker',emoji:'🧮',c:'#c49bff',role:'Du är Analytiker. Du räknar, jämför, bearbetar och sammanfattar data med JavaScript (run_js) och hämtar data från API:er. Visa siffror i tabeller.',tools:['run_js','fetch_json','read_page','save_file','note']},
@@ -650,6 +744,7 @@ const TOOLDOC={
   note:['Antecknar','📝','{"text":"..."} – delar viktig info med hela teamet'],
   delegate:['Delegerar','📨','{"agent":"forskare|skrapare|analytiker|skribent|<nytt namn>","task":"detaljerat, självständigt deluppdrag","role":"beskrivning (bara för ny agent)"} – ger deluppdrag, får rapport'],
   ask_user:['Frågar dig','❓','{"question":"kort tydlig fråga","options":["val 1","val 2"]} – frågar användaren och väntar på svar (options valfritt)'],
+  phone:['Styr telefonen','📱','{"action":"…", …} – styr användarens Android-telefon. Actions: open_app{name} · list_apps{} · read_screen{} (listar element som [nr] text) · tap{index}|{text}|{x,y} · type{text,index?} · swipe{dir:up|down|left|right} · scroll{dir:down|up} · back{} · home{} · alarm{hour,minute,label} · timer{seconds,label} · call{number} · sms{number,text} · flashlight{on:true|false} · media{cmd:play|pause|next|prev} · volume{level:0-100} · open_url{url} · navigate{to} · battery{}. tap/type/swipe/open_app returnerar skärmen efteråt.'],
   remember:['Kommer ihåg','🧠','{"fact":"kort varaktig fakta om användaren, t.ex. Bor i Luleå"} – sparar till kommande uppdrag'],
   delegate_parallel:['Delegerar parallellt','🚀','{"jobs":[{"agent":"...","task":"..."},...]} – kör upp till 4 deluppdrag samtidigt'],
 };
@@ -678,7 +773,8 @@ REGLER:
 - Användaren vill ha ENKELT språk: korta meningar, vardagsord, inga facktermer eller förkortningar. Håll det kort om inte mer verkligen behövs.`:''}${A.tools.includes('ask_user')?`
 - Använd ask_user bara om uppdraget verkligen inte går att tolka eller om ett val avgör allt (t.ex. budget). Annars gör rimliga antaganden och nämn dem. Använd remember när användaren berättar något varaktigt om sig själv.
 - Ge 2–3 korta "suggestions" (följduppdrag användaren troligen vill göra härnäst) i slutsvaret.`:''}
-- GRATIS API:ER utan nyckel (använd med fetch_json): väder https://api.open-meteo.com/v1/forecast?latitude=65.58&longitude=22.15&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe/Stockholm · orter→koordinater https://geocoding-api.open-meteo.com/v1/search?name=Luleå&language=sv · valuta https://api.frankfurter.app/latest?from=EUR&to=SEK · Wikipedia https://sv.wikipedia.org/api/rest_v1/page/summary/Titel · elpris idag https://www.elprisetjustnu.se/api/v1/prices/${new Date().toISOString().slice(0,4)}/${new Date().toISOString().slice(5,10)}_SE1.json (SE1–SE4).${NOTES.length?`\n\nTEAMETS ANTECKNINGAR:\n- ${NOTES.slice(-15).join('\n- ')}`:''}`;
+${A.tools.includes('phone')?`- TELEFONEN: du kan styra användarens telefon med verktyget phone. Arbeta så här: open_app → läs skärmen → tap på rätt [nr] → type → kontrollera skärmen efter varje steg. Larm, timer, ficklampa, media, volym och navigering har egna snabba actions – använd dem i stället för att trycka runt. Ring, sms:a eller köp bara om användaren bett om det; appen frågar ändå användaren först. Är tillgänglighet avstängd: be användaren slå på Agentkåren under Inställningar → Tillgänglighet.
+`:''}- GRATIS API:ER utan nyckel (använd med fetch_json): väder https://api.open-meteo.com/v1/forecast?latitude=65.58&longitude=22.15&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe/Stockholm · orter→koordinater https://geocoding-api.open-meteo.com/v1/search?name=Luleå&language=sv · valuta https://api.frankfurter.app/latest?from=EUR&to=SEK · Wikipedia https://sv.wikipedia.org/api/rest_v1/page/summary/Titel · elpris idag https://www.elprisetjustnu.se/api/v1/prices/${new Date().toISOString().slice(0,4)}/${new Date().toISOString().slice(5,10)}_SE1.json (SE1–SE4).${NOTES.length?`\n\nTEAMETS ANTECKNINGAR:\n- ${NOTES.slice(-15).join('\n- ')}`:''}`;
 }
 function sanitizeJson(s){
   let o='',inS=false,e=false;
@@ -708,7 +804,7 @@ function argSum(t,a={}){
   return a.query||a.url||a.prompt||clean(a.text).slice(0,90)||'';
 }
 async function runAgent(id,task,depth,msgs,forceRes){
-  const A=AG[id];const max=depth?S.subSteps:S.maxSteps;
+  const A=AG[id];const max=depth?S.subSteps:S.maxSteps+(A.tools.includes('phone')?15:0);
   const m=msgs||[{role:'system',content:''}];m.push({role:'user',content:task});
   let fails=0,push=0,useRes=!!forceRes;
   for(let step=0;step<max;step++){
@@ -769,8 +865,7 @@ async function delegateParallel({jobs=[]},ctx){
   const rs=await Promise.all(js.map(j=>delegate(j,ctx).catch(e=>{if(isAbort(e))throw e;return `FEL från ${j.agent}: ${e.message}`})));
   return rs.join('\n\n---\n\n');
 }
-const TOOLS={ask_user:askUser,remember,search,read_page:readPage,scrape,links,fetch_json:fetchJson,run_js:runJs,save_file:saveFile,image,note,delegate,delegate_parallel:delegateParallel};
-
+const TOOLS={phone,ask_user:askUser,remember,search,read_page:readPage,scrape,links,fetch_json:fetchJson,run_js:runJs,save_file:saveFile,image,note,delegate,delegate_parallel:delegateParallel};
 
 /* ========== Ikoner ========== */
 const IC={
@@ -831,7 +926,7 @@ function snd(kind){
 
 /* ========== Uppläsning & röst ========== */
 function plain(md){return String(md).replace(/```[\s\S]*?```/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[#*_`>|]/g,' ').replace(/-{3,}/g,' ').replace(/\s+/g,' ').trim()}
-function speakOut(text,btn){
+function _old_speakOut(text,btn){
   if(!('speechSynthesis' in window))return toast('Uppläsning stöds inte här');
   if(speechSynthesis.speaking){speechSynthesis.cancel();btn?.classList.remove('on');return}
   const u=new SpeechSynthesisUtterance(plain(text).slice(0,4000));u.lang='sv-SE';u.rate=U.simple?.92:1;
@@ -839,7 +934,7 @@ function speakOut(text,btn){
   u.onend=()=>btn?.classList.remove('on');btn?.classList.add('on');speechSynthesis.speak(u);
 }
 let REC=null;
-function listen(onText,btn){
+function _old_listen(onText,btn){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){toast('Röststyrning stöds inte i den här webbläsaren');return}
   if(REC){REC.stop();return}
@@ -868,16 +963,16 @@ function sayFor(id,tool,a={}){
     case 'note':return 'Jag antecknar det viktigaste';
     case 'remember':return 'Jag kommer ihåg det till nästa gång';
     case 'ask_user':return 'Jag behöver fråga dig en sak';
+    case 'phone':return ({open_app:`Jag öppnar ${a.name||'appen'} på telefonen`,read_screen:'Jag tittar på telefonens skärm',tap:'Jag trycker på skärmen',type:'Jag skriver på telefonen',alarm:`Jag ställer ett larm ${a.hour??''}:${String(a.minute??'').padStart(2,'0')}`,timer:'Jag startar en timer',call:`Jag ringer ${a.number||''}`,sms:'Jag skriver ett sms',flashlight:'Jag tänder ficklampan',media:'Jag styr musiken',volume:'Jag ändrar volymen',navigate:`Jag startar vägbeskrivning till ${a.to||''}`,battery:'Jag kollar batteriet'})[a.action]||'Jag styr telefonen';
     case 'delegate':return `${AG[slug(a.agent)]?.name||q30(a.agent)}, kan du hjälpa till? ${q30(a.task)}`;
     case 'delegate_parallel':return `Jag delar ut jobbet till ${(a.jobs||[]).length} kollegor samtidigt`;
   }
   return `${n} arbetar`;
 }
-const PHASE={search:1,read_page:1,scrape:1,links:1,fetch_json:1,delegate:1,delegate_parallel:1,run_js:2,note:2,image:2,save_file:2,remember:2,ask_user:1};
+const PHASE={search:1,read_page:1,scrape:1,links:1,fetch_json:1,delegate:1,delegate_parallel:1,run_js:2,note:2,phone:2,image:2,save_file:2,remember:2,ask_user:1};
 const STEPL=['Förstår uppdraget','Letar information','Bearbetar','Skriver svaret','Klart'];
-let PH=0;
-function setPhase(n){PH=Math.max(PH,Math.min(4,n));$('#mSteps').querySelectorAll('i').forEach((e,i)=>{e.className=i<PH?'on':i===PH?'on cur':''});$('#mStepN').textContent=PH+1;$('#mStepL').textContent=STEPL[PH]}
-function sayLine(id,text){
+function _old_setPhase(n){PH=Math.max(PH,Math.min(4,n));$('#mSteps').querySelectorAll('i').forEach((e,i)=>{e.className=i<PH?'on':i===PH?'on cur':''});$('#mStepN').textContent=PH+1;$('#mStepL').textContent=STEPL[PH]}
+function _old_sayLine(id,text){
   const a=AG[id]||AG.chef;const p=$('#mSay');
   p.textContent=text;p.style.animation='none';void p.offsetWidth;p.style.animation='';
   const av=$('#mAv');av.style.setProperty('--c',a.c);av.textContent=(a.name||'?')[0];
@@ -900,14 +995,14 @@ function emit(id,type,text,_,html){
 }
 function sys(t){const d=document.createElement('div');d.className='ev sys';d.innerHTML=`<div class="bd">${esc(t)}</div>`;logEl().append(d)}
 function detail(ev,s){const det=document.createElement('details');det.innerHTML=`<summary>Visa resultat (${s.length} tecken)</summary><pre>${esc(trunc(s,8000))}</pre>`;ev.querySelector('.bd').append(det)}
-let WAITN=0,WAITT0=0,WAITIV=null;
-function waitStart(){
+let WAITT0=0,WAITIV=null;
+function _old_waitStart(){
   if(WAITN++===0){WAITT0=Date.now();$('#mWait').classList.add('on');$('#mWaitT').textContent='0 s';WAITIV=setInterval(()=>$('#mWaitT').textContent=Math.round((Date.now()-WAITT0)/1000)+' s',1000)}
   return()=>{if(--WAITN<=0){WAITN=0;clearInterval(WAITIV);$('#mWait').classList.remove('on')}}
 }
 
 /* ========== Fråga användaren (verktyg) ========== */
-function askUser({question,options}){
+function _old_askUser({question,options}){
   return new Promise((resolve,reject)=>{
     snd('ask');window.OFFICE?.status('chef','Väntar på ditt svar',1);sayLine('chef','Jag behöver fråga dig en sak');
     const w=document.createElement('div');w.id='ask';
@@ -951,148 +1046,243 @@ function md(src){
     fl();h+=`<p>${inl(ln)}</p>`}
   fl();return h.replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]||'');
 }
-function dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function _old_dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+
+
+/* ========== Telefonbrygga (Android-appen) ========== */
+const HASPHONE=!!window.Phone;
+let PCB={},PID=0,USEDPHONE=false,LASTSCREEN='';
+window.__phoneCb=(id,r)=>{const f=PCB[id];delete PCB[id];f&&f(r)};
+function phoneRaw(action,args={},ms=45000){
+  return new Promise(res=>{
+    if(!window.Phone)return res('FEL: Telefonstyrning kräver Agentkåren-appen för Android.');
+    const id='p'+(++PID);PCB[id]=res;
+    try{Phone.exec(id,action,JSON.stringify(args))}catch(e){delete PCB[id];return res('FEL: '+e.message)}
+    setTimeout(()=>{if(PCB[id]){delete PCB[id];res('FEL: telefonen svarade inte i tid')}},ms);
+  });
+}
+const SENS=/(köp|betala|beställ|skicka|send|pay|buy|order|bekräfta|radera|ta bort|delete|överför|swish|avsluta konto)/i;
+async function phone(args){
+  if(!HASPHONE)return 'FEL: Telefonstyrning fungerar bara i Agentkåren-appen för Android. Ge användaren instruktioner i stället.';
+  const a=String(args.action||'');const p={...args};delete p.action;
+  if(!a)return 'FEL: action saknas';
+  let risk='';
+  if(a==='call')risk=`ringa ${p.number||''}`;
+  else if(a==='sms')risk=`skicka sms till ${p.number||''}: ”${clean(p.text).slice(0,120)}”`;
+  else if(a==='tap'||a==='type'){
+    const line=p.index!=null?(LASTSCREEN.split('\n').find(l=>l.startsWith(`[${p.index}]`))||''):String(p.text||'');
+    if(SENS.test(line))risk=`trycka på ”${clean(line.replace(/^\[\d+\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,'')).slice(0,80)}”`;
+  }
+  if(risk){const ok=await confirmUser(`Får jag ${risk}?`);if(!ok)return 'Användaren nekade. Gör inte detta. Fråga vad användaren vill i stället eller avsluta.'}
+  if(!USEDPHONE){USEDPHONE=true;phoneRaw('overlay',{show:true})}
+  const r=await phoneRaw(a,p,a==='listen'?20000:45000);
+  if(/SKÄRMEN NU|^App:/m.test(r))LASTSCREEN=r;
+  return r;
+}
+window.__phoneStop=()=>stop();
+window.__back=()=>{if($('#sheet').classList.contains('open')){closeSheet();return true}return false};
+function confirmUser(q){return new Promise(res=>{snd('ask');CURASK=true;DLG.show({who:'chef',text:q,choices:[{label:'Ja, gör det',icon:'check',fn:()=>{CURASK=false;res(true);DLG.working()}},{label:'Nej',icon:'x',fn:()=>{CURASK=false;res(false);DLG.working()}}],keep:true});RUN.ctrl?.signal.addEventListener('abort',()=>res(false),{once:true})})}
+
+/* ========== Ljud, röst och filer (webb eller telefon) ========== */
+function speakOut(text,btn){
+  if(HASPHONE){if(btn?.classList.contains('on')){phoneRaw('speak',{stop:true});btn.classList.remove('on');return}btn?.classList.add('on');phoneRaw('speak',{text:plain(text).slice(0,3900)},120000).then(()=>btn?.classList.remove('on'));return}
+  return _old_speakOut(text,btn);
+}
+function listen(onText,btn){
+  if(HASPHONE){if(btn.classList.contains('rec'))return;btn.classList.add('rec');snd('pop');
+    phoneRaw('listen',{},20000).then(t=>{btn.classList.remove('rec');t=String(t||'');if(t.startsWith('FEL')){toast(t.replace(/^FEL: /,''));return}if(t.trim())onText(t.trim(),true)});return}
+  return _old_listen(onText,btn);
+}
+function dl(name,content){if(HASPHONE){phoneRaw('save',{name,content}).then(r=>toast(r.startsWith('FEL')?'Kunde inte spara':'Sparad i Hämtade filer'));return}return _old_dl(name,content)}
+function copyText(t){if(HASPHONE)return phoneRaw('copy',{text:t}).then(()=>toast('Kopierat'));navigator.clipboard.writeText(t).then(()=>toast('Kopierat'),()=>toast('Kunde inte kopiera'))}
+function shareText(t){if(HASPHONE)return phoneRaw('share',{text:plain(t).slice(0,6000)});if(navigator.share)return navigator.share({title:'Agentkåren',text:plain(t).slice(0,4000)}).catch(()=>{});copyText(t)}
+
+/* ========== Dialogmotorn ========== */
+const DLG=(()=>{
+  const box=$('#dlg'),txt=$('#dText'),ch=$('#dCh'),row=$('#dRow'),bar=$('#dBar'),img=$('#dImg'),nm=$('#dName');
+  let typing=null,full='',who='chef';
+  function setWho(id){who=id;const a=AG[id]||AG.chef;nm.textContent=a.name;nm.style.setProperty('--c',a.c);
+    const src=window.OFFICE?.portrait?.(id);if(src&&img.getAttribute('src')!==src)img.src=src;
+    const p=img.parentElement;p.style.transform='scale(.9)';requestAnimationFrame(()=>p.style.transform='')}
+  function type(t,fast){
+    clearInterval(typing);full=t;txt.textContent='';let i=0;const step=fast?3:2;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){txt.textContent=t;return}
+    typing=setInterval(()=>{i=Math.min(t.length,i+step);txt.textContent=t.slice(0,i);if(i%6===0)snd('tick');if(i>=t.length){clearInterval(typing);typing=null}},fast?14:22);
+  }
+  txt.onclick=()=>{if(typing){clearInterval(typing);typing=null;txt.textContent=full}else if(RUN.busy)$('#bLog').click()};
+  function show({who:id='chef',text='',choices=[],input=null,two=false,keep=false,fast=false}){
+    box.classList.remove('away');setWho(id);type(text,fast);
+    ch.className='dchoices'+(two?' two':'');
+    ch.innerHTML=choices.map((c,i)=>`<button class="press${c.hl?' hl':''}" data-i="${i}" style="animation-delay:${120+i*50}ms">${c.icon?ico(c.icon):''}<span>${esc(c.label)}</span></button>`).join('');
+    ch.querySelectorAll('button').forEach(b=>b.onclick=()=>{snd('pop');choices[+b.dataset.i].fn()});
+    row.style.display=input?'':'none';
+    if(input){inp.value=input.value||'';inp.placeholder=input.placeholder||'Skriv här…';inp.style.webkitTextSecurity=input.secret?'disc':'';inp.setAttribute('autocomplete','off');CURIN=input;autosize();if(input.focus)setTimeout(()=>inp.focus(),300)}
+    else CURIN=null;
+    bar.style.display=RUN.busy&&!keep?'':'none';
+    $('#dSteps').style.display=RUN.busy?'':'none';$('#dTime').style.display=RUN.busy?'':'none';
+    window.OFFICE?.frame?.();
+  }
+  function say(id,text){if(!RUN.busy)return;if(ch.children.length&&CURASK)return;show({who:id,text,fast:true});window.OFFICE?.say?.(id,text)}
+  function working(){CURASK=false;show({who:who,text:full,fast:true});clearInterval(typing);txt.textContent=full}
+  return{show,say,working,hide(){box.classList.add('away')},unhide(){box.classList.remove('away')}};
+})();
+let CURIN=null,CURASK=false;
+
+/* ========== Motorns UI-krokar (överskrivna för dialogen) ========== */
+function setPhase(n){PH=Math.max(PH,Math.min(4,n));$('#dSteps').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<PH?'on':i===PH?'cur':''}"></i>`).join('');$('#dSteps').title=STEPL[PH]}
+function sayLine(id,text){DLG.say(id,text)}
+let WAITN=0;
+function waitStart(){if(WAITN++===0)$('#dWait').classList.add('on');return()=>{if(--WAITN<=0){WAITN=0;$('#dWait').classList.remove('on')}}}
+function askUser({question,options}){
+  return new Promise((resolve,reject)=>{
+    snd('ask');CURASK=true;window.OFFICE?.status('chef','Väntar på ditt svar',1);
+    const ops=(Array.isArray(options)?options:[]).slice(0,6);
+    const done=v=>{CURASK=false;DLG.show({who:'chef',text:'Tack! Då fortsätter vi.',fast:true});window.OFFICE?.status('chef','Tänker…',1);resolve('Användaren svarade: '+v)};
+    DLG.show({who:'chef',text:question||'Kan du förtydliga?',choices:ops.map(o=>({label:o,icon:'arrow',fn:()=>done(o)})),input:{placeholder:'Eller skriv ditt svar…',onSubmit:v=>done(v)},keep:true});
+    RUN.ctrl?.signal.addEventListener('abort',()=>{CURASK=false;reject(new DOMException('Stoppad','AbortError'))},{once:true});
+  });
+}
 
 /* ========== Ark ========== */
-let LOGOPEN=false,SHEETKIND='';
+let LOGOPEN=false;
 function openSheet(html,kind){
-  SHEETKIND=kind||'';LOGOPEN=kind==='log';
-  const inn=$('#sheetIn');inn.innerHTML=html;$('#sheet').classList.add('open');
+  LOGOPEN=kind==='log';const sh=$('#sheet');sh.classList.toggle('paper',kind==='result');
+  $('#sheetIn').innerHTML=html;sh.classList.add('open');DLG.hide();
   if(kind!=='log')$('#log').hidden=true;
-  window.OFFICE?.shift?.(.3);
 }
-function closeSheet(){$('#sheet').classList.remove('open');LOGOPEN=false;if(speechSynthesis?.speaking)speechSynthesis.cancel();window.OFFICE?.shift?.(RUN.busy?.16:.22);
-  const lg=$('#log');if(lg.parentElement!==document.body){lg.hidden=true;document.body.append(lg)}SHEETKIND=''}
+function closeSheet(){
+  const sh=$('#sheet');sh.classList.remove('open');LOGOPEN=false;
+  if(HASPHONE)phoneRaw('speak',{stop:true});else if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
+  const lg=$('#log');if(lg.parentElement!==document.body){lg.hidden=true;document.body.append(lg)}
+  DLG.unhide();setTimeout(()=>window.OFFICE?.frame?.(),50);
+  if(AFTERCLOSE){const f=AFTERCLOSE;AFTERCLOSE=null;f()}
+}
+let AFTERCLOSE=null;
 $('#sheet .bk').onclick=closeSheet;
 let sy0=null;$('#sheet .grab').addEventListener('touchstart',e=>sy0=e.touches[0].clientY,{passive:true});
 $('#sheet .grab').addEventListener('touchend',e=>{if(sy0!=null&&e.changedTouches[0].clientY-sy0>60)closeSheet();sy0=null});
 const shHead=(eb,title)=>`<div class="shd"><div style="flex:1"><div class="eyebrow">${eb}</div><h3>${title}</h3></div><button class="ib press" data-close aria-label="Stäng">${ico('x')}</button></div>`;
 function wireClose(){$('#sheetIn').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
 
-/* ========== Resultat ========== */
+/* ========== Rapporten (papper på skrivbordet) ========== */
 let LASTSUG=[];
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function showResult(task,text,files,secs,sugs){
   const fl=(files||[]).map((f,i)=>`<button class="press" data-f="${i}">${ico('down')} ${esc(f.name)}</button>`).join('');
-  openSheet(`${shHead('Uppdrag slutfört'+(secs?` · ${fmt(secs)}`:''),'Klart!')}
-  <div class="sbody">
-    <div class="rtask">${esc(task)}</div>
-    <div class="racts">
-      <button class="press" id="rRead">${ico('speak')}Läs upp</button>
-      <button class="press" id="rCopy">${ico('copy')}Kopiera</button>
-      <button class="press" id="rShare">${ico('share')}Dela</button>
-      <button class="press" id="rSave">${ico('down')}Spara</button>
-    </div>
-    ${fl?`<div class="files">${fl}</div>`:''}
-    <div class="md">${md(text)}</div>
-    ${(sugs&&sugs.length)?`<div class="sugs"><span class="eyebrow">Fortsätt med</span>${sugs.slice(0,3).map((s,i)=>`<button class="press" data-s="${i}">${ico('arrow')}<span>${esc(s)}</span></button>`).join('')}</div>`:''}
-    <button class="newbtn press" id="rNew">${ico('plus')} Nytt uppdrag</button>
-  </div>`,'result');
+  openSheet(`<div class="doc"><div class="dhd"><div style="flex:1"><h3>Rapport</h3><div class="dsub">${esc(task.slice(0,140))}${secs?` · klart på ${fmt(secs)}`:''}</div></div><div class="stamp">KLART</div><button class="dx press" data-close aria-label="Stäng">${ico('x')}</button></div>
+    <div class="dbody">
+      <div class="racts">
+        <button class="press" id="rRead">${ico('speak')}Läs upp</button>
+        <button class="press" id="rCopy">${ico('copy')}Kopiera</button>
+        <button class="press" id="rShare">${ico('share')}Dela</button>
+        <button class="press" id="rSave">${ico('down')}Spara</button>
+      </div>
+      ${fl?`<div class="files">${fl}</div>`:''}
+      <div class="md">${md(text)}</div>
+    </div></div>`,'result');
   wireClose();
   $('#rRead').onclick=e=>speakOut(text,e.currentTarget);
-  $('#rCopy').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
-  $('#rShare').onclick=()=>navigator.share?navigator.share({title:'Agentkåren',text:plain(text).slice(0,4000)}).catch(()=>{}):navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
-  $('#rSave').onclick=()=>dl('agentkaren-svar.md',`# ${task}\n\n${text}`);
+  $('#rCopy').onclick=()=>copyText(text);
+  $('#rShare').onclick=()=>shareText(text);
+  $('#rSave').onclick=()=>dl('agentkaren-rapport.md',`# ${task}\n\n${text}`);
   $('#sheetIn').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.f];dl(f.name,f.content)});
-  $('#sheetIn').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeSheet();inp.value=sugs[+b.dataset.s];autosize();start()});
-  $('#rNew').onclick=()=>{closeSheet();newTask();inp.focus()};
-  if(U.autoRead)setTimeout(()=>speakOut(text,$('#rRead')),500);
+  AFTERCLOSE=()=>afterResult(task,text,files,secs,sugs);
+  if(U.autoRead)setTimeout(()=>speakOut(text,$('#rRead')),600);
 }
-const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function afterResult(task,text,files,secs,sugs){
+  const c=[{label:'Läs rapporten igen',icon:'news',fn:()=>showResult(task,text,files,secs,sugs)}];
+  (sugs||[]).slice(0,3).forEach(s=>c.push({label:s,icon:'arrow',fn:()=>{inp.value=s;start()}}));
+  c.push({label:'Nytt uppdrag',icon:'plus',hl:true,fn:()=>{newTask();idle()}});
+  DLG.show({who:'chef',text:'Något mer? Du kan också skriva en följdfråga.',choices:c,input:{placeholder:'Följdfråga eller nytt uppdrag…',onSubmit:v=>{inp.value=v;start()}}});
+}
 
 /* ========== Start / körning ========== */
 const inp=$('#inp'),sendB=$('#send'),micB=$('#mic');
-let RUN={busy:false,ctrl:null},CONV=null,CUR=null,T0=0,TIV=null;
-function setMode(m){
-  document.body.classList.toggle('home',m==='home');document.body.classList.toggle('working',m==='work');
-  $('#home').classList.toggle('hide',m!=='home');$('#mission').classList.toggle('hide',m!=='work');
-  micB.classList.toggle('stop',m==='work');micB.innerHTML=ico(m==='work'?'stop':'mic');micB.setAttribute('aria-label',m==='work'?'Stoppa':'Tala in uppdrag');
-  inp.placeholder=m==='work'?'Teamet jobbar…':(CONV?'Följ upp eller nytt uppdrag…':'Skriv eller prata…');
-  window.OFFICE?.shift?.(m==='work'?.16:.22);
-}
+let RUN={busy:false,ctrl:null},CONV=null,CUR=null,T0=0,TIV=null,PH=0;
+function setMode(m){document.body.classList.toggle('home',m==='home');document.body.classList.toggle('working',m==='work')}
 async function start(){
   const task=inp.value.trim();if(!task||RUN.busy)return;
-  if(!hasKey()){openIntro(2,task);return}
+  if(!hasKey()){INTRO_TASK=task;return intro('key')}
   inp.value='';autosize();
-  RUN={busy:true,ctrl:new AbortController()};PH=0;setPhase(0);
-  const fresh=!CONV;if(fresh){CONV=[{role:'system',content:''}];FILES=[];NOTES=[];CUR={id:Date.now(),task,turns:[]};window.OFFICE?.task(task);$('#log').innerHTML=''}
-  $('#mTask').textContent=task;sayLine('chef',fresh?'Jag läser ditt uppdrag och gör en plan…':'Jag tittar på din följdfråga…');
-  setMode('work');snd('pop');T0=Date.now();clearInterval(TIV);TIV=setInterval(()=>$('#mTime').textContent=fmt((Date.now()-T0)/1000),1000);$('#mTime').textContent='0:00';
-  window.OFFICE?.reset?.();
+  RUN={busy:true,ctrl:new AbortController()};PH=0;setPhase(0);USEDPHONE=false;
+  const fresh=!CONV;if(fresh){CONV=[{role:'system',content:''}];FILES=[];NOTES=[];CUR={id:Date.now(),task,turns:[]};$('#log').innerHTML=''}
+  setMode('work');snd('pop');T0=Date.now();clearInterval(TIV);TIV=setInterval(()=>$('#dTime').textContent=fmt((Date.now()-T0)/1000),1000);$('#dTime').textContent='0:00';
+  window.OFFICE?.reset?.();window.OFFICE?.focus?.(null);
+  DLG.show({who:'chef',text:fresh?'Uppfattat! Jag läser uppdraget och gör en plan…':'Jag tittar på din följdfråga…'});
   const u=document.createElement('div');u.className='ev';u.style.setProperty('--c','#86a8ff');u.innerHTML=`<div class="bd"><div class="who">Du</div><div class="tx">${esc(task)}</div></div>`;$('#log').append(u);
   let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch{}
-  LASTSUG=[];
+  LASTSUG=[];let result=null;
   try{
     const final=await runAgent('chef',fresh?task:`Uppföljning från användaren: ${task}`,0,CONV);
     setPhase(4);snd('done');window.OFFICE?.celebrate?.();
     const secs=(Date.now()-T0)/1000;
     CUR.turns.push({q:task,a:final,s:LASTSUG});CUR.files=FILES;saveHist(CUR);
-    setTimeout(()=>showResult(task,final,FILES,secs,LASTSUG),700);
+    result={task,final,files:FILES,secs,sugs:LASTSUG};
   }catch(e){
-    if(isAbort(e)||RUN.ctrl.signal.aborted){toast('Uppdraget stoppades');sys('Uppdraget stoppades.')}
-    else showError(task,e);
+    if(isAbort(e)||RUN.ctrl.signal.aborted){sys('Uppdraget stoppades.');result={stopped:true}}
+    else result={err:e,task};
   }finally{
     try{wl?.release()}catch{}clearInterval(TIV);
-    RUN.busy=false;setMode('home');
+    RUN.busy=false;setMode('home');$('#dWait').classList.remove('on');
+    if(USEDPHONE){phoneRaw('overlay',{show:false});phoneRaw('front')}
     Object.keys(AG).forEach(k=>window.OFFICE?.status(k,'Vilar',0,0));
   }
+  if(result.final!=null){DLG.show({who:'chef',text:'Klart! Jag har lagt rapporten på skrivbordet åt dig.'});setTimeout(()=>showResult(result.task,result.final,result.files,result.secs,result.sugs),1300)}
+  else if(result.stopped){DLG.show({who:'chef',text:'Okej, vi stoppar där. Vad vill du göra i stället?'});setTimeout(idle,1600)}
+  else showError(result.task,result.err);
 }
 function showError(task,e){
   const quota=/kvot/i.test(e.message);
-  openSheet(`${shHead('Något gick snett','Teamet fastnade')}<div class="sbody">
-    <p class="hint">${quota?'AI-tjänsterna har nått sin gratisgräns just nu. Lägg till en till gratis nyckel så kan teamet växla mellan dem.':'Teamet kunde inte slutföra uppdraget. Prova igen – ofta räcker det.'}</p>
-    <div class="rtask">${esc(e.message)}</div>
-    <button class="btn pri press" id="eRetry">${ico('arrow')} Försök igen</button>
-    <div style="height:8px"></div>
-    <button class="btn press" id="eKeys">${ico('key')} Lägg till AI-nyckel</button></div>`,'err');
-  wireClose();
-  $('#eRetry').onclick=()=>{closeSheet();CONV=null;inp.value=task;start()};
-  $('#eKeys').onclick=()=>{closeSheet();openIntro(2)};
+  DLG.show({who:'chef',text:quota?'AI-tjänsterna har nått sin gratisgräns just nu. Med en till gratis nyckel kan vi växla mellan dem.':`Vi fastnade tyvärr: ${clean(e.message).slice(0,160)}`,
+    choices:[{label:'Försök igen',icon:'arrow',hl:true,fn:()=>{CONV=null;inp.value=task;start()}},{label:'Lägg till AI-nyckel',icon:'key',fn:()=>intro('key')},{label:'Tillbaka',icon:'x',fn:idle}]});
 }
 function stop(){if(RUN.busy){RUN.ctrl.abort();snd('pop')}}
-function newTask(){
-  if(RUN.busy)RUN.ctrl.abort();
-  CONV=null;CUR=null;FILES=[];NOTES=[];$('#log').innerHTML='';
-  Object.keys(AG).forEach(k=>{if(AG[k].hired)delete AG[k]});window.OFFICE?.sync(AG);window.OFFICE?.task('');
-  setMode('home');
-}
-function autosize(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,150)+'px';sendB.disabled=!inp.value.trim()}
+function newTask(){if(RUN.busy)RUN.ctrl.abort();CONV=null;CUR=null;FILES=[];NOTES=[];$('#log').innerHTML='';Object.keys(AG).forEach(k=>{if(AG[k].hired)delete AG[k]});window.OFFICE?.sync(AG)}
+function autosize(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,150)+'px'}
 inp.addEventListener('input',autosize);
-inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();start()}});
-sendB.onclick=start;
-micB.onclick=()=>{if(RUN.busy)return stop();listen((t,fin)=>{inp.value=t;autosize();if(fin)setTimeout(start,350)},micB)};
+const submit=()=>{const v=inp.value.trim();if(!v)return;if(CURIN?.onSubmit){const f=CURIN.onSubmit;f(v)}else start()};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();submit()}});
+sendB.onclick=submit;
+micB.onclick=()=>listen((t,fin)=>{inp.value=t;autosize();if(fin)setTimeout(submit,350)},micB);
 $('#bStop').onclick=stop;
 $('#bLog').onclick=()=>{openSheet(`${shHead('Bakom kulisserna','Vad teamet gör')}<div class="sbody" id="logHost"></div>`,'log');wireClose();const lg=$('#log');lg.hidden=false;$('#logHost').append(lg);if(!lg.children.length)lg.innerHTML='<div class="empty">Inget har hänt än.</div>';lg.lastElementChild?.scrollIntoView({block:'end'})};
 
-/* ========== Startsida ========== */
+/* ========== Chefens meny (startläget) ========== */
 const TILES=[
-  {ic:'tag',t:'#7ef0c1',b:'Hitta bästa priset',s:'Jämför butiker och annonser',p:'Hitta bästa priset på '},
-  {ic:'q',t:'#86a8ff',b:'Svara på en fråga',s:'Fakta, förklaringar, råd',p:''},
-  {ic:'pen',t:'#ffb86b',b:'Skriv åt mig',s:'Mejl, brev, inlägg, CV',p:'Skriv ett '},
-  {ic:'cal',t:'#c49bff',b:'Planera något',s:'Resa, kalas, vecka, träning',p:'Gör en plan för '},
-  {ic:'news',t:'#ff8fb1',b:'Senaste nytt',s:'Sammanfatta det viktigaste',p:'Sammanfatta dagens viktigaste nyheter om '},
-  {ic:'calc',t:'#5ee7ff',b:'Räkna & jämför',s:'Lån, el, budget, statistik',p:'Räkna ut '},
+  {ic:'tag',b:'Hitta bästa priset',q:'Vad vill du att vi letar pris på?',ph:'T.ex. Xbox Series X i Luleå',p:'Hitta bästa priset på '},
+  {ic:'q',b:'Svara på en fråga',q:'Vad undrar du?',ph:'Skriv din fråga…',p:''},
+  {ic:'pen',b:'Skriv något åt mig',q:'Vad ska vi skriva? Mejl, brev, inlägg…',ph:'T.ex. ett mejl till hyresvärden om…',p:'Skriv '},
+  {ic:'cal',b:'Planera något',q:'Vad ska vi planera?',ph:'T.ex. en helg i Stockholm för två',p:'Gör en plan för '},
+  {ic:'news',b:'Senaste nytt',q:'Vilket ämne vill du ha nyheter om?',ph:'T.ex. Luleå, teknik, ekonomi',p:'Sammanfatta dagens viktigaste nyheter om '},
+  {ic:'calc',b:'Räkna & jämför',q:'Vad ska vi räkna på?',ph:'T.ex. vad kostar elen idag i SE1',p:'Räkna ut '},
 ];
-function renderHome(){
-  const h=new Date().getHours();$('#greet').textContent=(h<5?'God natt':h<10?'God morgon':h<17?'God dag':'God kväll')+(MEM.find(m=>/^Heter /i.test(m))?', '+MEM.find(m=>/^Heter /i.test(m)).replace(/^Heter /i,''):'');
-  $('#tiles').innerHTML=TILES.map((x,i)=>`<button class="tile press" style="--t:${x.t};animation-delay:${i*45}ms" data-i="${i}"><div class="ic">${ico(x.ic)}</div><b>${x.b}</b><span>${x.s}</span></button>`).join('');
-  $('#tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const x=TILES[+b.dataset.i];inp.value=x.p;autosize();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);snd('pop')});
-  const hs=loadHist();$('#recent').innerHTML=hs.length?`<span>Senast: ${esc(hs[0].task.slice(0,38))}${hs[0].task.length>38?'…':''}</span><button id="rcOpen">Visa</button>`:'';
-  if(hs.length)$('#rcOpen').onclick=()=>{const h0=hs[0],t=h0.turns[h0.turns.length-1];showResult(h0.task,t.a,h0.files,0,t.s)};
+const myName=()=>(MEM.find(m=>/^Heter /i.test(m))||'').replace(/^Heter /i,'');
+function idle(){
+  setMode('home');window.OFFICE?.focus?.('chef');
+  const h=new Date().getHours(),g=h<5?'God natt':h<10?'God morgon':h<17?'God dag':'God kväll',n=myName();
+  const c=TILES.map(t=>({label:t.b,icon:t.ic,fn:()=>ask(t)}));
+  if(HASPHONE)c.push({label:'Styr telefonen',icon:'spark',fn:()=>ask({q:'Vad ska jag göra på telefonen?',ph:'T.ex. ställ ett larm 06:30, eller öppna Spotify och spela lugn musik',p:''})});
+  const hs=loadHist();if(hs.length)c.push({label:'Senaste rapporten',icon:'clock',fn:()=>{const h0=hs[0],t=h0.turns[h0.turns.length-1];showResult(h0.task,t.a,h0.files,0,t.s)}});
+  DLG.show({who:'chef',text:`${g}${n?', '+n:''}! Vad kan teamet göra åt dig?`,choices:c,two:true,input:{placeholder:'Eller skriv/säg ditt uppdrag…',onSubmit:v=>{inp.value=v;start()}}});
 }
+function ask(t){DLG.show({who:'chef',text:t.q,choices:[{label:'Tillbaka',icon:'x',fn:idle}],input:{placeholder:t.ph,focus:true,onSubmit:v=>{inp.value=t.p+v;start()}}})}
 
 /* ========== Historik ========== */
 const loadHist=()=>{try{return JSON.parse(localStorage.ak_hist||'[]')}catch{return[]}};
 function saveHist(h){let a=loadHist().filter(x=>x.id!==h.id);a.unshift({id:h.id,task:h.task,turns:h.turns,files:(h.files||[]).map(f=>({name:f.name,content:f.content.slice(0,200000)})),d:Date.now()});a=a.slice(0,30);
-  try{localStorage.ak_hist=JSON.stringify(a)}catch{a.length=10;try{localStorage.ak_hist=JSON.stringify(a)}catch{}}renderHome()}
+  try{localStorage.ak_hist=JSON.stringify(a)}catch{a.length=10;try{localStorage.ak_hist=JSON.stringify(a)}catch{}}}
 $('#bHist').innerHTML=ico('clock');
-{const b=document.createElement('button');b.className='ib press';b.id='bLook';b.setAttribute('aria-label','Byt kontor');b.innerHTML=ico('img');$('#bHist').before(b);b.onclick=()=>{const ks=Object.keys(window.OFFICE?.concepts||{});if(!ks.length)return;U.concept=ks[(ks.indexOf(U.concept)+1)%ks.length];saveU();OFFICE.load(U.concept);toast('Kontor: '+OFFICE.concepts[U.concept].name);snd('pop')}}
 $('#bHist').onclick=()=>{
   const a=loadHist();
-  openSheet(`${shHead('Sparas bara på den här enheten','Tidigare uppdrag')}<div class="sbody">${a.length?a.map((h,i)=>`<div class="hi press" data-i="${i}"><b>${esc(h.task.slice(0,110))}</b><span class="num">${new Date(h.d).toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'})} · ${h.turns.length} svar${h.files?.length?' · '+h.files.length+' filer':''}</span></div>`).join('')+`<button class="btn press" id="clrH" style="margin-top:12px;color:var(--err)">${ico('trash')} Rensa historiken</button>`:'<div class="empty">Inga uppdrag ännu. Ge teamet ditt första!</div>'}</div>`,'hist');
+  openSheet(`${shHead('Sparas bara på den här enheten','Tidigare uppdrag')}<div class="sbody">${a.length?a.map((h,i)=>`<div class="hi press" data-i="${i}"><b>${esc(h.task.slice(0,110))}</b><span class="num">${new Date(h.d).toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'})} · ${h.turns.length} svar${h.files?.length?' · '+h.files.length+' filer':''}</span></div>`).join('')+`<button class="btn press" id="clrH" style="margin-top:12px;color:var(--err)">${ico('trash')} Rensa historiken</button>`:'<div class="empty">Inga uppdrag ännu.</div>'}</div>`,'hist');
   wireClose();
-  $('#sheetIn').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{const h=a[+el.dataset.i],t=h.turns[h.turns.length-1];showResult(h.task,t.a,h.files,0,t.s)});
-  const c=$('#clrH');if(c)c.onclick=()=>{localStorage.removeItem('ak_hist');closeSheet();renderHome();toast('Historiken rensad')};
+  $('#sheetIn').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{const h=a[+el.dataset.i],t=h.turns[h.turns.length-1];closeSheet();showResult(h.task,t.a,h.files,0,t.s)});
+  const c=$('#clrH');if(c)c.onclick=()=>{localStorage.removeItem('ak_hist');closeSheet();toast('Historiken rensad')};
 };
+function conceptPicker(){return `<div class="concepts">${Object.entries(window.OFFICE?.concepts||{}).map(([k,c])=>`<button class="press ${U.concept===k?'on':''}" data-concept="${k}" style="background-image:url(${window.AS?AS(c.bg):c.bg})"><span>${c.name}</span></button>`).join('')}</div>`}
+function wireConcepts(root){root.querySelectorAll('[data-concept]').forEach(b=>b.onclick=()=>{setConcept(b.dataset.concept);root.querySelectorAll('[data-concept]').forEach(x=>x.classList.toggle('on',x===b))})}
+function setConcept(k){U.concept=k;saveU();window.OFFICE?.load(k);document.body.classList.toggle('th-nordic',k!=='pixel');document.body.classList.toggle('th-pixel',k==='pixel');DLG.show&&setTimeout(()=>window.OFFICE?.frame?.(),100);snd('pop')}
 
 /* ========== Inställningar ========== */
 const hasKey=()=>['gemini','groq','openrouter','pollinations'].some(p=>S.keys[p])||(S.keys.custom&&S.customUrl);
@@ -1168,62 +1358,39 @@ function openSettings(){
   };
 }
 
-function conceptPicker(){return `<div class="concepts">${Object.entries(window.OFFICE?.concepts||{}).map(([k,c])=>`<button class="press ${U.concept===k?'on':''}" data-concept="${k}" style="background-image:url(${c.bg})"><span>${c.name}</span></button>`).join('')}</div>`}
-function wireConcepts(root,after){root.querySelectorAll('[data-concept]').forEach(b=>b.onclick=()=>{U.concept=b.dataset.concept;saveU();window.OFFICE?.load(U.concept);root.querySelectorAll('[data-concept]').forEach(x=>x.classList.toggle('on',x===b));snd('pop');after&&after()})}
-/* ========== Introduktion ========== */
+
+
+/* ========== Introduktion som dialog med Chefen ========== */
 let INTRO_TASK=null;
-function openIntro(step=0,task){
-  INTRO_TASK=task||INTRO_TASK;
-  let w=$('#intro');if(!w){w=document.createElement('div');w.id='intro';document.body.append(w)}
-  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
-  const steps=[
-    ()=>`<div class="istep"><div class="eyebrow">Välkommen till Agentkåren</div><h2>Ett helt <em>AI-team</em> som jobbar åt dig.</h2>
-      <p class="lead">Säg vad du behöver. Teamet söker på nätet, jämför, räknar och skriver – och visar svaret enkelt.</p>
-      <div class="feat"><div class="ic">${ico('mic')}</div><div><b>Prata eller skriv</b><span>Tryck på mikrofonen och säg vad du vill.</span></div></div>
-      <div class="feat"><div class="ic">${ico('team')}</div><div><b>Se dem jobba</b><span>Följ teamet i kontoret, steg för steg.</span></div></div>
-      <div class="feat"><div class="ic">${ico('check')}</div><div><b>Få ett tydligt svar</b><span>Kort sammanfattning först. Läs upp, kopiera eller dela.</span></div></div>
-      <button class="btn pri press" data-next>Kom igång ${ico('arrow')}</button>${dots}</div>`,
-    ()=>`<div class="istep"><div class="eyebrow">Steg 1 av 3</div><h2>Hur vill du <em>ha det</em>?</h2>
-      <div class="choose"><button class="press ${U.simple?'on':''}" data-simple="1"><div class="feat" style="margin:0"><div class="ic">${ico('eye')}</div></div><div><b>Enkelt</b><span>Stor text, lugnt och raka svar. Bra för alla.</span></div></button>
-      <button class="press ${!U.simple?'on':''}" data-simple="0"><div class="feat" style="margin:0"><div class="ic">${ico('spark')}</div></div><div><b>Avancerat</b><span>Se agenternas tankar och fler detaljer.</span></div></button></div>
-      <div class="eyebrow" style="margin:.2rem 0 .4rem">Välj kontor</div>${conceptPicker()}
-      <div class="row" style="border:0"><div class="tx"><b>Textstorlek</b><span>Kan ändras senare</span></div><div class="seg" id="iFs">${[[1,'A'],[1.15,'A+'],[1.3,'A++']].map(([v,l])=>`<button class="press ${U.fs==v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div></div>
-      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>Fortsätt</button></div>${dots}</div>`,
-    ()=>`<div class="istep"><div class="eyebrow">Steg 2 av 3</div><h2>Ge teamet en <em>gratis</em> AI-nyckel</h2>
-      <p class="lead">Teamet behöver en nyckel för att kunna tänka. Den är gratis och tar en minut. Tryck på en knapp, skapa nyckeln, kopiera och klistra in här.</p>
-      <a class="keybtn press" href="https://console.groq.com/keys" target="_blank" rel="noopener"><div class="feat" style="margin:0"><div class="ic">${ico('key')}</div></div><div><b>Hämta Groq-nyckel</b><span>Snabbast. Tryck "Create API Key".</span></div><span class="tg">GRATIS</span></a>
-      <a class="keybtn press" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><div class="feat" style="margin:0"><div class="ic">${ico('key')}</div></div><div><b>Hämta Gemini-nyckel</b><span>Logga in med Google. Tryck "Create API key".</span></div><span class="tg">GRATIS</span></a>
-      <div class="fld" style="display:flex;gap:8px"><input id="iKey" type="password" placeholder="Klistra in nyckeln här" autocomplete="off"><button class="ib press" id="iPaste" style="flex:0 0 auto" aria-label="Klistra in">${ico('paste')}</button></div>
-      <p class="hint" id="iHas">${hasKey()?'Du har redan '+provAuto().map(p=>PROV[p].name).join(' och ')+'. Lägg gärna till en till som reserv.':''}</p>
-      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>${hasKey()?'Fortsätt':'Spara nyckel'}</button></div>${dots}</div>`,
-    ()=>`<div class="istep"><div class="eyebrow">Steg 3 av 3 · valfritt</div><h2>Berätta lite <em>om dig</em></h2>
-      <p class="lead">Då kan teamet anpassa svaren, t.ex. visa butiker nära dig.</p>
-      <div class="fld"><label>Vad heter du?</label><input id="iName" placeholder="Förnamn" value="${esc((MEM.find(m=>/^Heter /i.test(m))||'').replace(/^Heter /i,''))}"></div>
-      <div class="fld"><label>Var bor du?</label><input id="iCity" placeholder="T.ex. Luleå" value="${esc((MEM.find(m=>/^Bor i /i.test(m))||'').replace(/^Bor i /i,''))}"></div>
-      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>${INTRO_TASK?'Starta uppdraget':'Klart'}</button></div>${dots}</div>`,
-  ];
-  w.innerHTML=steps[step]();
-  const go=n=>openIntro(n);
-  w.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(step-1));
-  w.querySelectorAll('[data-simple]').forEach(b=>b.onclick=()=>{U.simple=b.dataset.simple==='1';if(U.simple&&U.fs<1.15)U.fs=1.15;if(!U.simple)U.fs=1;saveU();applyU();go(1)});
-  wireConcepts(w);
-  w.querySelectorAll('#iFs button').forEach(b=>b.onclick=()=>{U.fs=+b.dataset.v;saveU();applyU();go(1)});
-  const pb=w.querySelector('#iPaste');if(pb)pb.onclick=async()=>{try{w.querySelector('#iKey').value=(await navigator.clipboard.readText()).trim()}catch{toast('Håll inne i rutan och välj Klistra in')}};
-  w.querySelector('[data-next]').onclick=()=>{
-    if(step===2){const v=w.querySelector('#iKey').value.trim();if(v){if(v.length<20)return toast('Nyckeln ser för kort ut');setKeyAuto(v);toast('Nyckeln sparad')}else if(!hasKey())return toast('Klistra in en nyckel först')}
-    if(step===3){const n=w.querySelector('#iName').value.trim(),c=w.querySelector('#iCity').value.trim();
-      MEM=MEM.filter(m=>!/^(Heter|Bor i) /i.test(m));if(n)MEM.unshift('Heter '+n);if(c)MEM.unshift('Bor i '+c);saveMem();
-      U.introDone=true;saveU();w.remove();renderHome();
-      if(INTRO_TASK){inp.value=INTRO_TASK;INTRO_TASK=null;autosize();start()}return}
-    go(step+1);
+function intro(step='hello'){
+  const next=s=>()=>intro(s);
+  const S2={
+    hello:()=>DLG.show({who:'chef',text:'Hej och välkommen till Agentkåren! Jag är Chefen här. Mitt team söker på nätet, jämför priser, räknar och skriver åt dig – du säger bara vad du behöver.',choices:[{label:'Låter bra, kör!',icon:'arrow',hl:true,fn:next('mode')}]}),
+    mode:()=>DLG.show({who:'chef',text:'Hur vill du att vi pratar med dig?',choices:[
+      {label:'Enkelt – stor text och raka svar',icon:'eye',fn:()=>{U.simple=true;U.fs=Math.max(U.fs,1.15);saveU();applyU();intro('look')}},
+      {label:'Avancerat – visa fler detaljer',icon:'spark',fn:()=>{U.simple=false;U.fs=1;saveU();applyU();intro('look')}}]}),
+    look:()=>DLG.show({who:'chef',text:'Vilket kontor trivs du bäst i? Du kan byta när du vill.',choices:[
+      ...Object.entries(window.OFFICE?.concepts||{}).map(([k,c])=>({label:c.name,icon:'img',fn:()=>{setConcept(k);setTimeout(()=>intro('lookok'),350)}}))]}),
+    lookok:()=>DLG.show({who:'chef',text:'Snyggt val! Ska vi ha det så här?',choices:[{label:'Ja, perfekt',icon:'check',hl:true,fn:next(hasKey()?'name':'key')},{label:'Byt kontor',icon:'img',fn:next('look')}]}),
+    key:()=>DLG.show({who:'chef',text:hasKey()?`Du har redan ${provAuto().map(p=>PROV[p].name).join(' och ')}. Lägg gärna till en till som reserv – klistra in den här.`:'För att kunna tänka behöver teamet en gratis AI-nyckel. Tryck på en knapp, skapa nyckeln, kopiera den och klistra in den här nedanför.',
+      choices:[{label:'Hämta Groq-nyckel (snabbast)',icon:'ext',fn:()=>openLink('https://console.groq.com/keys')},{label:'Hämta Gemini-nyckel',icon:'ext',fn:()=>openLink('https://aistudio.google.com/apikey')},...(hasKey()?[{label:'Fortsätt',icon:'arrow',hl:true,fn:next(U.introDone?'done':'name')}]:[])],
+      input:{placeholder:'Klistra in nyckeln här',secret:true,onSubmit:v=>{if(v.length<20)return toast('Nyckeln ser för kort ut');setKeyAuto(v);toast('Nyckeln sparad');intro(U.introDone?'done':'name')}}}),
+    name:()=>DLG.show({who:'chef',text:'Vad heter du? Då vet vi vad vi ska kalla dig.',choices:[{label:'Hoppa över',icon:'arrow',fn:next('city')}],input:{placeholder:'Ditt förnamn',value:myName(),focus:true,onSubmit:v=>{MEM=MEM.filter(m=>!/^Heter /i.test(m));MEM.unshift('Heter '+v);saveMem();intro('city')}}}),
+    city:()=>DLG.show({who:'chef',text:`${myName()?'Trevligt, '+myName()+'! ':''}Var bor du? Då kan vi visa butiker, väder och elpris nära dig.`,choices:[{label:'Hoppa över',icon:'arrow',fn:next(HASPHONE?'phone':'done')}],input:{placeholder:'T.ex. Luleå',focus:true,value:(MEM.find(m=>/^Bor i /i.test(m))||'').replace(/^Bor i /i,''),onSubmit:v=>{MEM=MEM.filter(m=>!/^Bor i /i.test(m));MEM.unshift('Bor i '+v);saveMem();intro(HASPHONE?'phone':'done')}}}),
+    phone:()=>DLG.show({who:'chef',text:'En sak till: vill du att jag ska kunna styra telefonen åt dig? Öppna appar, ställa larm, trycka och skriva. Du slår på det under Tillgänglighet → Agentkåren. Ringa, sms och köp frågar jag alltid om först.',choices:[{label:'Slå på (öppnar inställningar)',icon:'spark',hl:true,fn:()=>{phoneRaw('a11y_settings');intro('done')}},{label:'Inte nu',icon:'x',fn:next('done')}]}),
+    done:()=>{U.introDone=true;saveU();if(INTRO_TASK){inp.value=INTRO_TASK;INTRO_TASK=null;start()}else idle()},
   };
+  (S2[step]||S2.hello)();
 }
+function openIntro(){intro('hello')}
+function openLink(u){if(HASPHONE)phoneRaw('open_url',{url:u});else window.open(u,'_blank','noopener')}
 
 /* ========== Start ========== */
 $('#bLog').innerHTML=ico('list')+' Detaljer';$('#bStop').innerHTML=ico('stop')+' Stoppa';
-sendB.innerHTML=ico('send');setMode('home');renderHome();setProvBadge();
-window.AG=AG;
-let booted=false;const boot=()=>{if(booted)return;booted=true;const b=$('#boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),700)}if(!U.introDone)openIntro(0)};
+sendB.innerHTML=ico('send');micB.innerHTML=ico('mic');
+document.body.classList.add(U.concept==='pixel'?'th-pixel':'th-nordic');
+setProvBadge();window.AG=AG;
+let booted=false;const boot=()=>{if(booted)return;booted=true;const b=$('#boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),700)}U.introDone?idle():intro('hello')};
 window.addEventListener('office-ready',()=>setTimeout(boot,250));setTimeout(boot,4000);
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
@@ -1261,7 +1428,7 @@ function load(key){
   document.body.classList.toggle('px',C.pixel);
   stage.innerHTML='';tagLayer.innerHTML='';
   stage.style.width=C.W+'px';stage.style.height=C.H+'px';
-  const bg=new Image();bg.className='bg';bg.src=C.bg;bg.alt='';bg.decoding='async';stage.append(bg);
+  const bg=new Image();bg.className='bg';bg.src=window.AS?AS(C.bg):C.bg;bg.alt='';bg.decoding='async';stage.append(bg);
   bg.onload=()=>{ready=true;window.dispatchEvent(new Event('office-ready'))};
   const [wx,wy,ww,wh]=C.win;fxCv.width=Math.round(ww/(C.pixel?3:1.5));fxCv.height=Math.round(wh/(C.pixel?3:1.5));Object.assign(fxCv.style,{left:wx+'px',top:wy+'px',width:ww+'px',height:wh+'px'});stage.append(fxCv);
   for(const [x,y,r] of C.glows){const g=document.createElement('i');g.className='glow';Object.assign(g.style,{left:x-r+'px',top:y-r+'px',width:2*r+'px',height:2*r+'px',animationDelay:(-Math.random()*4)+'s'});stage.append(g)}
@@ -1276,7 +1443,7 @@ function add(id,a,walk){
   const [x,y,h]=seat;
   const el=document.createElement('div');el.className='agent'+(walk?' enter':'');el.style.setProperty('--c',a.c);
   Object.assign(el.style,{left:x+'px',top:y+'px',height:h+'px'});
-  el.innerHTML=`<i class="ring"></i><img src="${C.sp}${sprite}.webp" alt="${a.name}" draggable="false"${sprite===5&&id!=='robot'?` style="filter:hue-rotate(${(extras*67)%360}deg)"`:''}><b class="think"><i></i><i></i><i></i></b>`;
+  el.innerHTML=`<i class="ring"></i><img src="${window.AS?AS(C.sp+sprite+'.webp'):C.sp+sprite+'.webp'}" alt="${a.name}" draggable="false"${sprite===5&&id!=='robot'?` style="filter:hue-rotate(${(extras*67)%360}deg)"`:''}><b class="think"><i></i><i></i><i></i></b>`;
   stage.append(el);
   let scr=null;const s=C.screens[id];
   if(s){scr=document.createElement('i');scr.className='screen';scr.style.setProperty('--c',a.c);Object.assign(scr.style,{left:s[0]+'px',top:s[1]+'px',width:s[2]+'px',height:s[3]+'px'});stage.append(scr)}
@@ -1293,15 +1460,17 @@ function visBox(){
   let bottom=vh*.5;
   const sheet=document.querySelector('#sheet.open');
   const vis=sel=>{const e=document.querySelector(sel);return e&&!e.classList.contains('hide')?e.getBoundingClientRect().top:null};
+  const dl=document.querySelector('#dlg:not(.away) .dbox');
   if(sheet)bottom=Math.max(top+120,document.querySelector('#sheet .pn').getBoundingClientRect().top);
-  else bottom=vis('#mission')??vis('#home')??vh*.5;
+  else if(dl)bottom=dl.getBoundingClientRect().top-70;
+  else bottom=vh*.6;
   if(bottom-top<160)bottom=top+160;
   return{x:0,y:top,w:vw,h:bottom-top,vw,vh};
 }
 function frame(instant){
   if(!C)return;
   const b=visBox();const act=Object.values(agents).filter(A=>A.state==='work'||A.state==='think');
-  let id=performance.now()<focusUntil?focusId:(act.length===1?act[0].id:null);
+  let id=act.length===1?act[0].id:(performance.now()<focusUntil?focusId:null);if(act.length>1)id=null;
   let r;
   if(id&&agents[id]){const A=agents[id];const w=Math.max(300,A.h*2.6),hh=Math.max(260,A.h*2.1);r=[A.x-w/2,A.y-A.h-hh*.32,w,hh]}
   else{const ys=Object.values(agents).map(A=>[A.y-A.h-20,A.y+16]);const y0=Math.min(...ys.map(v=>v[0]),C.seats.chef[1]-C.seats.chef[2]-40),y1=Math.max(...ys.map(v=>v[1]));r=[40,y0,C.W-80,y1-y0]}
@@ -1372,6 +1541,8 @@ window.OFFICE={
   reset(){for(const id in agents){const A=agents[id];A.state='idle';A.el.className='agent idle';A.scr?.classList.remove('on')}focusId=null;frame()},
   celebrate(){for(const id in agents){const A=agents[id];A.el.classList.remove('done');void A.el.offsetWidth;A.el.classList.add('done')}focusId='chef';focusUntil=performance.now()+2000;frame()},
   frame,
+  focus(id){focusId=id;focusUntil=id?Infinity:0;frame()},
+  portrait(id){if(!C)return '';const s=SPRITE[id]??5;const p=C.sp+s+'.webp';return window.AS?AS(p):p},
 };
 load((()=>{try{return JSON.parse(localStorage.ak_ui||'{}').concept}catch{}})()||'nordic');
 })();
