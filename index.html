@@ -448,8 +448,8 @@ async function tfetch(url,opt={},ms=20000){
 }
 
 /* ========== Inställningar ========== */
-const DEF={provider:'auto',keys:{gemini:'',groq:'',openrouter:'',pollinations:'',custom:''},
-  models:{gemini:'gemini-3.8-flash',groq:'auto',openrouter:'meta-llama/llama-3.3-70b-instruct:free',pollinations:'openai',custom:''},
+const DEF={provider:'auto',keys:{claude:'',gemini:'',groq:'',openrouter:'',pollinations:'',custom:''},
+  models:{claude:'claude-haiku-5-5',gemini:'gemini-3.8-flash',groq:'auto',openrouter:'meta-llama/llama-3.3-70b-instruct:free',pollinations:'openai',custom:''},
   customUrl:'',proxy:'',reserve:{on:false,model:''},maxSteps:20,subSteps:12};
 let S;try{const o=JSON.parse(localStorage.ak_set||'{}');S={...DEF,...o,keys:{...DEF.keys,...o.keys},models:{...DEF.models,...o.models}}}catch{S=structuredClone(DEF)}
 S.reserve={...DEF.reserve,...(S.reserve||{})};
@@ -459,6 +459,7 @@ if(S.models.groq==='openai/gpt-oss-120b')S.models.groq='auto';
 for(const p of ['groq','openrouter'])if(!S.models[p]||/whisper|tts|guard|embed|playai|orpheus|distil|audio|speech/i.test(S.models[p]))S.models[p]=DEF.models[p];
 
 const PROV={
+  claude:{name:'Claude',url:()=>'https://api.anthropic.com/v1/messages',link:'https://platform.claude.com/settings/keys'},
   gemini:{name:'Gemini',url:()=>'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',link:'https://aistudio.google.com/apikey'},
   groq:{name:'Groq',url:()=>'https://api.groq.com/openai/v1/chat/completions',link:'https://console.groq.com/keys'},
   openrouter:{name:'OpenRouter',url:()=>'https://openrouter.ai/api/v1/chat/completions',link:'https://openrouter.ai/keys'},
@@ -466,10 +467,10 @@ const PROV={
   custom:{name:'Egen',url:()=>S.customUrl},
   reserve:{name:'Reserv',url:()=>'https://openrouter.ai/api/v1/chat/completions'}
 };
-function provAuto(){const o=['groq','gemini','openrouter','pollinations','custom'].filter(p=>S.keys[p]&&(p!=='custom'||S.customUrl));return o}
+function provAuto(){const o=['claude','groq','gemini','openrouter','pollinations','custom'].filter(p=>S.keys[p]&&(p!=='custom'||S.customUrl));return o}
 function provOrder(){
   if(S.provider!=='auto')return [S.provider,...provAuto().filter(p=>p!==S.provider)];
-  const o=['groq','gemini','openrouter','pollinations','custom'].filter(p=>S.keys[p]&&(p!=='custom'||S.customUrl));
+  const o=['claude','groq','gemini','openrouter','pollinations','custom'].filter(p=>S.keys[p]&&(p!=='custom'||S.customUrl));
   return o.length?o:['pollinations'];
 }
 function setProvBadge(p){const e=$('#prov');if(e)e.textContent=p?PROV[p].name:(hasKey()?provOrder().map(x=>PROV[x].name)[0]:'Ingen AI-nyckel')}
@@ -487,6 +488,14 @@ async function callProvider(p,messages){
     if(p==='openrouter'||p==='reserve')body.max_tokens=MAXTOK[p]||4096;
     if(p==='pollinations'&&!S.keys.pollinations)body.referrer='agentkaren';
     let url=P.url(),hdr={'Content-Type':'application/json',...(S.keys[p]?{Authorization:'Bearer '+S.keys[p]}:{})},payload=body;
+    if(p==='claude'){ // Anthropics Messages API direkt från webbläsaren
+      url='https://api.anthropic.com/v1/messages';
+      hdr={'Content-Type':'application/json','x-api-key':S.keys.claude,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+      const sysTxt=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n');
+      const ms=[];for(const m of messages){if(m.role==='system')continue;const last=ms[ms.length-1];if(last&&last.role===m.role)last.content+='\n\n'+m.content;else ms.push({role:m.role,content:m.content})}
+      if(ms[0]?.role!=='user')ms.unshift({role:'user',content:'Fortsätt.'});
+      payload={model:S.models.claude||'claude-haiku-5-5',max_tokens:4096,system:sysTxt,messages:ms,temperature:.4};
+    }
     if(p==='gemini'){ // Googles eget API – stabilare CORS från webbläsare
       url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.models.gemini)}:generateContent`;
       hdr={'Content-Type':'application/json','x-goog-api-key':S.keys.gemini};
@@ -531,7 +540,7 @@ async function callProvider(p,messages){
       }
       throw new Error(`${P.name} ${r.status}: ${et.slice(0,200)}`);
     }
-    const j=await r.json();let c=p==='gemini'?(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''):j.choices?.[0]?.message?.content;
+    const j=await r.json();let c=p==='claude'?(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join(''):p==='gemini'?(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''):j.choices?.[0]?.message?.content;
     if(Array.isArray(c))c=c.map(x=>x.text||'').join('');
     if(!c){const msg=j.choices?.[0]?.message||{};c=msg.reasoning||msg.reasoning_content||''}
     if(!c||!c.trim()){
@@ -1060,7 +1069,7 @@ function md(src){
 function _old_dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 
-const APPV='2.4';
+const APPV='2.5';
 
 /* ========== Telefonbrygga (Android-appen) ========== */
 const HASPHONE=!!window.Phone;
@@ -1331,8 +1340,8 @@ function wireConcepts(root){root.querySelectorAll('[data-concept]').forEach(b=>b
 function setConcept(k){U.concept=k;saveU();window.OFFICE?.load(k);document.body.classList.toggle('th-nordic',k!=='pixel');document.body.classList.toggle('th-pixel',k==='pixel');DLG.show&&setTimeout(()=>window.OFFICE?.frame?.(),100);snd('pop')}
 
 /* ========== Inställningar ========== */
-const hasKey=()=>['gemini','groq','openrouter','pollinations'].some(p=>S.keys[p])||(S.keys.custom&&S.customUrl);
-function setKeyAuto(v){v=v.trim();if(/^gsk_/.test(v))S.keys.groq=v;else if(/^sk-or-/.test(v))S.keys.openrouter=v;else if(/^(sk_|pk_)/.test(v))S.keys.pollinations=v;else S.keys.gemini=v;saveS();setProvBadge()}
+const hasKey=()=>['claude','gemini','groq','openrouter','pollinations'].some(p=>S.keys[p])||(S.keys.custom&&S.customUrl);
+function setKeyAuto(v){v=v.trim();if(/^sk-ant-/.test(v))S.keys.claude=v;else if(/^gsk_/.test(v))S.keys.groq=v;else if(/^sk-or-/.test(v))S.keys.openrouter=v;else if(/^(sk_|pk_)/.test(v))S.keys.pollinations=v;else S.keys.gemini=v;saveS();setProvBadge()}
 const swRow=(id,t,s,on)=>`<div class="row"><div class="tx"><b>${t}</b><span>${s}</span></div><label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><i></i></label></div>`;
 $('#bSet').innerHTML=ico('gear');
 $('#bSet').onclick=openSettings;
@@ -1359,16 +1368,16 @@ function openSettings(){
   <div class="fld" style="display:flex;gap:8px"><input id="memNew" placeholder="T.ex. Bor i Luleå"><button class="ib press" id="memAdd" style="flex:0 0 auto">${ico('plus')}</button></div>
   <div class="grp">AI-nycklar</div>
   <p class="hint">Minst en behövs. Groq och Gemini är gratis. Med flera nycklar växlar appen själv när en når sin gräns. Nycklarna sparas bara på den här enheten.</p>
-  ${key('groq','Groq-nyckel','gsk_…')}${key('gemini','Gemini-nyckel','AIza… / AQ.…')}${key('openrouter','OpenRouter-nyckel','sk-or-…')}
+  ${key('claude','Claude-nyckel (Haiku – bäst, kostar lite)','sk-ant-…')}${key('groq','Groq-nyckel','gsk_…')}${key('gemini','Gemini-nyckel','AIza… / AQ.…')}${key('openrouter','OpenRouter-nyckel','sk-or-…')}
   <div class="grp">Reservmodell</div>
   <p class="hint">Tar över om en agent nekar ett uppdrag trots nya försök. Kräver OpenRouter-nyckel. Du väljer modell själv.</p>
   <div class="card">${swRow('r_on','Använd reservmodell',esc(S.reserve.model||'Ingen modell vald'),S.reserve.on)}</div>
   <div class="fld"><input id="r_model" value="${esc(S.reserve.model)}" placeholder="Modell-id, t.ex. vendor/modell"></div>
   <button class="btn press" id="r_pick">${ico('globe')} Välj modell från listan</button><div id="r_list"></div>
   <details class="adv"><summary>Avancerat</summary>
-    <div class="fld"><label>AI-leverantör</label><select id="s_prov">${opt('auto','Auto – bästa tillgängliga')}${opt('groq','Groq')}${opt('gemini','Gemini')}${opt('openrouter','OpenRouter')}${opt('pollinations','Pollinations')}${opt('custom','Egen OpenAI-kompatibel')}</select></div>
+    <div class="fld"><label>AI-leverantör</label><select id="s_prov">${opt('auto','Auto – bästa tillgängliga')}${opt('claude','Claude')}${opt('groq','Groq')}${opt('gemini','Gemini')}${opt('openrouter','OpenRouter')}${opt('pollinations','Pollinations')}${opt('custom','Egen OpenAI-kompatibel')}</select></div>
     ${key('pollinations','Pollinations-nyckel','sk_…')}
-    <div class="r2">${mod('groq','Groq-modell')}${mod('gemini','Gemini-modell')}${mod('openrouter','OpenRouter-modell')}${mod('custom','Egen modell')}</div>
+    <div class="r2">${mod('claude','Claude-modell')}${mod('groq','Groq-modell')}${mod('gemini','Gemini-modell')}${mod('openrouter','OpenRouter-modell')}${mod('custom','Egen modell')}</div>
     <div class="fld"><label>Egen leverantör – URL (chat/completions)</label><input id="s_curl" value="${esc(S.customUrl)}" placeholder="https://…/v1/chat/completions"></div>
     ${key('custom','Egen nyckel','Valfri')}
     <div class="fld"><label>Egen CORS-proxy</label><input id="s_proxy" value="${esc(S.proxy)}" placeholder="https://min-proxy.workers.dev/?url={url}"><small>{url} ersätts med sidans adress.</small></div>
@@ -1399,8 +1408,8 @@ function openSettings(){
   };
   $('#s_save').onclick=()=>{
     U.sound=$('#u_sound').checked;U.autoRead=$('#u_read').checked;U.simple=$('#u_simple').checked;saveU();applyU();
-    ['gemini','groq','openrouter','pollinations','custom'].forEach(p=>S.keys[p]=$('#k_'+p).value.trim());
-    ['gemini','groq','openrouter','custom'].forEach(p=>S.models[p]=$('#m_'+p).value.trim()||DEF.models[p]);
+    ['claude','gemini','groq','openrouter','pollinations','custom'].forEach(p=>S.keys[p]=$('#k_'+p).value.trim());
+    ['claude','gemini','groq','openrouter','custom'].forEach(p=>S.models[p]=$('#m_'+p).value.trim()||DEF.models[p]);
     S.provider=$('#s_prov').value;S.customUrl=$('#s_curl').value.trim();S.proxy=$('#s_proxy').value.trim();
     S.maxSteps=Math.max(4,+$('#s_ms').value||20);S.subSteps=Math.max(3,+$('#s_ss').value||12);
     S.reserve={on:$('#r_on').checked,model:$('#r_model').value.trim()};
@@ -1424,7 +1433,7 @@ function intro(step='hello'){
       ...Object.entries(window.OFFICE?.concepts||{}).map(([k,c])=>({label:c.name,icon:'img',fn:()=>{setConcept(k);setTimeout(()=>intro('lookok'),350)}}))]}),
     lookok:()=>DLG.show({who:'chef',text:'Snyggt val! Ska vi ha det så här?',choices:[{label:'Ja, perfekt',icon:'check',hl:true,fn:next(hasKey()?'name':'key')},{label:'Byt kontor',icon:'img',fn:next('look')}]}),
     key:()=>DLG.show({who:'chef',text:hasKey()?`Du har redan ${provAuto().map(p=>PROV[p].name).join(' och ')}. Lägg gärna till en till som reserv – klistra in den här.`:'För att kunna tänka behöver teamet en gratis AI-nyckel. Tryck på en knapp, skapa nyckeln, kopiera den och klistra in den här nedanför.',
-      choices:[{label:'Hämta Groq-nyckel (snabbast)',icon:'ext',fn:()=>openLink('https://console.groq.com/keys')},{label:'Hämta Gemini-nyckel',icon:'ext',fn:()=>openLink('https://aistudio.google.com/apikey')},...(hasKey()?[{label:'Fortsätt',icon:'arrow',hl:true,fn:next(U.introDone?'done':'name')}]:[])],
+      choices:[{label:'Hämta Claude-nyckel (smartast, kostar lite)',icon:'ext',fn:()=>openLink('https://platform.claude.com/settings/keys')},{label:'Hämta Groq-nyckel (gratis)',icon:'ext',fn:()=>openLink('https://console.groq.com/keys')},{label:'Hämta Gemini-nyckel',icon:'ext',fn:()=>openLink('https://aistudio.google.com/apikey')},...(hasKey()?[{label:'Fortsätt',icon:'arrow',hl:true,fn:next(U.introDone?'done':'name')}]:[])],
       input:{placeholder:'Klistra in nyckeln här',secret:true,onSubmit:v=>{if(v.length<20)return toast('Nyckeln ser för kort ut');setKeyAuto(v);toast('Nyckeln sparad');intro(U.introDone?'done':'name')}}}),
     name:()=>DLG.show({who:'chef',text:'Vad heter du? Då vet vi vad vi ska kalla dig.',choices:[{label:'Hoppa över',icon:'arrow',fn:next('city')}],input:{placeholder:'Ditt förnamn',value:myName(),focus:true,onSubmit:v=>{MEM=MEM.filter(m=>!/^Heter /i.test(m));MEM.unshift('Heter '+v);saveMem();intro('city')}}}),
     city:()=>DLG.show({who:'chef',text:`${myName()?'Trevligt, '+myName()+'! ':''}Var bor du? Då kan vi visa butiker, väder och elpris nära dig.`,choices:[{label:'Hoppa över',icon:'arrow',fn:next(HASPHONE?'phone':'done')}],input:{placeholder:'T.ex. Luleå',focus:true,value:(MEM.find(m=>/^Bor i /i.test(m))||'').replace(/^Bor i /i,''),onSubmit:v=>{MEM=MEM.filter(m=>!/^Bor i /i.test(m));MEM.unshift('Bor i '+v);saveMem();intro(HASPHONE?'phone':'done')}}}),
