@@ -1,14 +1,14 @@
 {
   "name": "Agentkåren",
   "short_name": "Agentkåren",
-  "description": "Ditt AI-team som gör vad du ber om",
+  "description": "Ett helt AI-team som söker, jämför, räknar och skriver åt dig",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0c18",
-  "theme_color": "#0a0c18",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

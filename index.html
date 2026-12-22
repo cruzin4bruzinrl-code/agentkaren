@@ -3,173 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0a0c18">
+<meta name="theme-color" content="#07080d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Agentkåren</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0c18;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--line:rgba(255,255,255,.12);
-  --tx:#eef0ff;--mut:#9aa0c3;--pri:#8ab4ff;--ok:#7ef0c1;--err:#ff7a8a;--r:22px;
-  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#07080d;--ink:#eef1ff;--mut:#9aa3c7;--dim:#6b7398;
+  --acc:#86a8ff;--acc2:#7ef0c1;--warn:#ffcf6e;--err:#ff7a8a;
+  --glass:rgba(16,19,34,.62);--glass2:rgba(255,255,255,.07);--line:rgba(255,255,255,.11);
+  --r:26px;--ease:cubic-bezier(.2,.8,.2,1);--fs:1;
+  --sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);
 }
+html{font-size:calc(16px * var(--fs))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx)}
-body{display:flex;flex-direction:column;overflow:hidden}
-.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px) saturate(140%);opacity:.55}
-.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;animation:drift 22s ease-in-out infinite alternate}
-.aurora i:nth-child(1){background:#3b5bff;left:-20vmax;top:-25vmax}
-.aurora i:nth-child(2){background:#a43bff;right:-25vmax;top:10vmax;animation-duration:28s}
-.aurora i:nth-child(3){background:#00c9a7;left:10vmax;bottom:-35vmax;animation-duration:34s;opacity:.6}
-@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15) rotate(40deg)}}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 8px}
-.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#5b7cff,#b65bff);box-shadow:0 6px 20px rgba(110,90,255,.45)}
-header h1{font-size:19px;margin:0;letter-spacing:.3px;font-weight:800}
-header small{display:block;color:var(--mut);font-size:12px;font-weight:500}
-.hbtn{width:40px;height:40px;border-radius:14px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;backdrop-filter:blur(14px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;margin:0;font-weight:300;letter-spacing:-.02em}
+svg.i{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.num{font-variant-numeric:tabular-nums}
+.press{transition:transform .18s var(--ease),background .25s,opacity .25s}
+.press:active{transform:scale(.96)}
+
+/* ---------- Scen ---------- */
+#office{position:fixed;inset:0;z-index:0;background:#141726}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;filter:saturate(1.12) contrast(1.05)}
+#office::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 30%,transparent 45%,rgba(4,5,10,.55))}
+.scrim{position:fixed;left:0;right:0;bottom:0;height:62%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(7,8,13,.96) 30%,rgba(7,8,13,.7) 60%,transparent);transition:height .6s var(--ease),opacity .6s}
+body.working .scrim{height:44%}
+body.nogl #office{background:radial-gradient(ellipse at 30% 20%,#1d2a5e,transparent 60%),radial-gradient(ellipse at 80% 40%,#1b4a44,transparent 55%),#07080d}
+
+/* namnskyltar */
+.tag{position:absolute;left:0;top:0;z-index:3;pointer-events:auto;cursor:pointer;padding:.45rem .7rem .5rem;border-radius:14px;background:rgba(9,11,22,.74);border:1px solid rgba(255,255,255,.14);text-align:left;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:min(62vw,240px);transition:border-color .3s,background .3s,box-shadow .3s}
+.tag b{display:flex;align-items:center;gap:.4rem;font-family:Sora;font-size:.72rem;font-weight:600;letter-spacing:.02em}
+.tag b::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tag span{display:block;color:var(--mut);font-size:.7rem;line-height:1.35;margin-top:.15rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag.on{border-color:var(--c);background:rgba(14,18,40,.92);box-shadow:0 0 22px -4px var(--c)}
+.tag.on span{color:#fff;font-size:.78rem}
+.tag.done span{color:var(--acc2)}
+.tag::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(9,11,22,.74)}
+body.home .tag:not(.on){opacity:.55}
+
+/* ---------- Topp ---------- */
+.top{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:.6rem;padding:calc(var(--st) + 12px) 16px 10px;background:linear-gradient(to bottom,rgba(7,8,13,.7),transparent)}
+.brand{display:flex;align-items:center;gap:.6rem}
+.mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#5d7dff,#2fd6a8);box-shadow:0 6px 22px -6px #5d7dff,inset 0 1px 0 rgba(255,255,255,.35)}
+.mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.brand h1{font-size:1.05rem;font-weight:600;letter-spacing:.01em}
+.brand small{display:block;font-size:.66rem;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
 .sp{flex:1}
-#prov{font-size:11px;padding:4px 9px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-.team{display:flex;gap:10px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
-.team::-webkit-scrollbar{display:none}
-.ag{flex:0 0 auto;width:92px;padding:10px 6px 9px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);text-align:center;transition:.3s;position:relative}
-.ag.new{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{transform:scale(.3);opacity:0}}
-.orb{width:46px;height:46px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:22px;position:relative;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),transparent 60%),var(--c);box-shadow:0 0 0 0 var(--c)}
-.ag.on .orb{animation:pulse 1.4s infinite}
-.ag.on .orb::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--c),transparent 60%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 1s linear infinite}
-.ag.on{border-color:var(--c);background:rgba(255,255,255,.1)}
-.ag.done .orb::before{content:"✓";position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#042;font-size:11px;font-weight:900;display:grid;place-items:center}
-@keyframes pulse{50%{box-shadow:0 0 22px 2px var(--c)}}
+.ib{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:rgba(14,17,30,.55);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#prov{font-size:.68rem;padding:.35rem .7rem;border-radius:99px;background:rgba(14,17,30,.55);border:1px solid var(--line);color:var(--mut);backdrop-filter:blur(12px);display:flex;align-items:center;gap:.35rem}
+#prov::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+html.simple #prov{display:none}
+
+/* ---------- Paneler ---------- */
+.layer{position:fixed;left:0;right:0;z-index:5;transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.hide{opacity:0!important;pointer-events:none!important;transform:translateY(24px)}
+#home{bottom:calc(var(--sb) + 92px);padding:0 16px;max-height:calc(100dvh - var(--st) - 190px);overflow-y:auto;scrollbar-width:none}
+#home::-webkit-scrollbar{display:none}
+.hello{margin:0 4px 14px}
+.hello .eb{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.hello h2{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.08;margin-top:.35rem}
+.hello h2 em{font-style:normal;color:var(--acc2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;text-align:left;padding:14px 14px 13px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px -18px #000;min-height:96px;display:flex;flex-direction:column;gap:6px;animation:rise .6s var(--ease) both}
+.tile .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t);border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
+.tile b{font-family:Sora;font-weight:600;font-size:.92rem;line-height:1.2}
+.tile span{font-size:.74rem;color:var(--mut);line-height:1.3}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.recent{margin:14px 4px 4px;font-size:.72rem;color:var(--dim);display:flex;justify-content:space-between}
+.recent button{color:var(--acc);font-weight:600}
+
+/* ---------- Dock ---------- */
+#dock{bottom:0;padding:10px 14px calc(var(--sb) + 14px)}
+.cbox{display:flex;align-items:flex-end;gap:10px;max-width:760px;margin:0 auto}
+.inwrap{flex:1;display:flex;align-items:flex-end;gap:6px;padding:6px 6px 6px 18px;border-radius:28px;background:rgba(18,21,38,.78);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 -8px 30px -12px #000;min-height:58px}
+textarea{flex:1;background:none;border:0;outline:0;resize:none;font-size:1rem;line-height:1.4;max-height:7.5em;padding:11px 0;color:var(--ink)}
+textarea::placeholder{color:#7d86ad}
+#send{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#0a0d1c;box-shadow:0 8px 20px -6px var(--acc)}
+#send:disabled{opacity:.35;box-shadow:none}
+#mic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(145deg,#2fd6a8,#5d7dff);color:#06101a;box-shadow:0 10px 26px -8px #2fd6a8,inset 0 1px 0 rgba(255,255,255,.4)}
+#mic svg{width:26px;height:26px}
+#mic.rec{animation:recp 1.2s infinite;background:linear-gradient(145deg,#ff7a8a,#ff9e6e)}
+@keyframes recp{50%{box-shadow:0 0 0 14px rgba(255,122,138,.15),0 10px 26px -8px #ff7a8a}}
+#mic.stop{background:var(--err);color:#fff;box-shadow:0 10px 26px -8px var(--err)}
+
+/* ---------- Uppdragskort ---------- */
+#mission{bottom:calc(var(--sb) + 92px);padding:0 14px}
+.mcard{max-width:760px;margin:0 auto;padding:18px 18px 14px;border-radius:var(--r);background:rgba(13,16,30,.8);border:1px solid var(--line);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 50px -20px #000}
+.mtop{display:flex;align-items:center;gap:8px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.mtop .dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+.mtop .num{margin-left:auto;color:var(--mut);letter-spacing:.05em}
+.mtask{font-size:.8rem;color:var(--mut);margin:.45rem 0 .2rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.msay{display:flex;gap:10px;align-items:flex-start;margin:.55rem 0 .9rem;min-height:3.1em}
+.msay .av{width:30px;height:30px;border-radius:10px;flex:0 0 auto;background:var(--c,#86a8ff);box-shadow:0 0 16px -2px var(--c,#86a8ff);display:grid;place-items:center;font:700 .72rem Sora;color:#0a0d1c}
+.msay p{margin:0;font-family:Sora;font-size:1.12rem;line-height:1.35;font-weight:400;animation:fadein .4s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.steps i{height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.steps i.on{background:var(--acc)}
+.steps i.cur::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:sh 1.3s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.slabel{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mut);margin-top:.55rem}
+.slabel b{color:var(--ink);font-weight:600}
+.mbtns{display:flex;gap:8px;margin-top:.9rem}
+.mbtns button{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.8rem;border-radius:16px;background:var(--glass2);border:1px solid var(--line);font-weight:600;font-size:.88rem}
+.mbtns .st{color:var(--err)}
+.wait{display:none;align-items:center;gap:.5rem;font-size:.74rem;color:var(--mut);margin-top:.6rem}
+.wait.on{display:flex}
+.wait i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--acc);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ag b{display:block;font-size:12.5px}
-.ag span{display:block;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main{flex:1;overflow-y:auto;padding:4px 14px 20px;scroll-behavior:smooth}
-#hero{text-align:center;padding:26px 6px 10px}
-#hero h2{font-size:27px;line-height:1.15;margin:0 0 8px;font-weight:800;background:linear-gradient(90deg,#fff,#b9c6ff,#e2b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#hero p{color:var(--mut);margin:0 auto 18px;max-width:440px;font-size:14.5px;line-height:1.5}
-.chips{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:0 auto}
-.chip{text-align:left;padding:12px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;backdrop-filter:blur(14px);transition:.2s}
-.chip:active{transform:scale(.98);background:var(--glass2)}
-.caps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 18px}
-.caps span{font-size:11.5px;padding:5px 10px;border-radius:99px;background:rgba(138,180,255,.12);color:#c8d6ff;border:1px solid rgba(138,180,255,.25)}
-#feed{display:flex;flex-direction:column;gap:8px;max-width:760px;margin:0 auto}
-.ev{display:flex;gap:10px;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);animation:in .35s ease;font-size:13.5px;line-height:1.45;border-left:3px solid var(--c)}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.ev .em{font-size:16px;line-height:1.3}
+
+/* ---------- Ark (resultat, inställningar m.m.) ---------- */
+.sheet{position:fixed;inset:0;z-index:30;pointer-events:none}
+.sheet .bk{position:absolute;inset:0;background:rgba(3,4,8,.55);opacity:0;transition:opacity .4s}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:90dvh;display:flex;flex-direction:column;max-width:780px;margin:0 auto;background:rgba(14,17,31,.9);backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%);border:1px solid var(--line);border-bottom:0;border-radius:30px 30px 0 0;transform:translateY(105%);transition:transform .55s var(--ease);box-shadow:0 -20px 60px -20px #000,inset 0 1px 0 rgba(255,255,255,.08)}
+.sheet.open{pointer-events:auto}.sheet.open .bk{opacity:1}.sheet.open .pn{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:#4b5276;margin:10px auto 4px;flex:0 0 auto}
+.sbody{overflow-y:auto;padding:8px 20px calc(var(--sb) + 24px);overscroll-behavior:contain}
+.shd{display:flex;align-items:center;gap:10px;padding:6px 20px 8px}
+.shd h3{font-size:1.45rem;flex:1}
+.eyebrow{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.hint{color:var(--mut);font-size:.85rem;line-height:1.5;margin:.2rem 0 .8rem}
+
+/* resultat */
+.rhead{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.rok{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2);border:1px solid color-mix(in srgb,var(--acc2) 40%,transparent)}
+.rhead h3{font-size:1.6rem}
+.rtask{font-size:.82rem;color:var(--mut);margin:.4rem 0 1rem;padding:.7rem .9rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.racts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 1rem}
+.racts button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.75rem .3rem;border-radius:18px;background:var(--glass2);border:1px solid var(--line);font-size:.74rem;font-weight:600;color:var(--mut)}
+.racts button svg{width:1.4rem;height:1.4rem;color:var(--ink)}
+.racts button.on{color:var(--acc2);border-color:color-mix(in srgb,var(--acc2) 40%,transparent)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1rem}
+.files button{display:flex;align-items:center;gap:.4rem;padding:.6rem .9rem;border-radius:99px;background:color-mix(in srgb,var(--acc2) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc2) 35%,transparent);font-size:.8rem;font-weight:600}
+.sugs{margin-top:1.2rem}
+.sugs .eyebrow{display:block;margin-bottom:.5rem}
+.sugs button{display:flex;width:100%;align-items:center;gap:.6rem;text-align:left;padding:.85rem 1rem;margin-bottom:8px;border-radius:16px;background:rgba(134,168,255,.08);border:1px solid rgba(134,168,255,.22);font-size:.9rem}
+.sugs button svg{color:var(--acc)}
+.newbtn{width:100%;margin-top:.6rem;padding:1rem;border-radius:18px;background:var(--acc);color:#0a0d1c;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:.5rem;box-shadow:0 12px 30px -12px var(--acc)}
+
+/* markdown */
+.md{font-size:1.02rem;line-height:1.65;overflow-wrap:anywhere}
+.md h2,.md h3,.md h4,.md h5{font-family:Sora;font-weight:600;margin:1.1rem 0 .4rem;line-height:1.25;letter-spacing:-.01em}
+.md h2{font-size:1.25rem}.md h3{font-size:1.08rem}
+.md p{margin:.45rem 0}.md ul,.md ol{margin:.45rem 0;padding-left:1.3rem}.md li{margin:.2rem 0}
+.md a{color:var(--acc)}
+.md code{background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px;font-size:.88em}
+.md pre{background:rgba(0,0,0,.4);padding:12px;border-radius:12px;overflow:auto}.md pre code{background:none;padding:0}
+.md img{max-width:100%;border-radius:16px;margin:6px 0}
+.md blockquote{margin:.5rem 0;padding:.3rem .9rem;border-left:3px solid var(--acc);color:#c9cfea}
+.md hr{border:0;border-top:1px solid var(--line);margin:1rem 0}
+.tw{overflow-x:auto;margin:.6rem 0;border-radius:14px;border:1px solid var(--line)}
+.md table{border-collapse:collapse;font-size:.86rem;min-width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+.md th{background:rgba(255,255,255,.06);font-weight:700}
+
+/* logg */
+.ev{display:flex;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-left:3px solid var(--c,#555);font-size:.86rem;line-height:1.45;margin-bottom:8px;animation:fadein .3s}
+.ev .em{width:22px;height:22px;border-radius:8px;flex:0 0 auto;background:var(--c);opacity:.9}
 .ev .bd{flex:1;min-width:0;overflow-wrap:anywhere}
-.ev .who{font-size:11px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.6px}
-.ev.think .tx{color:#c9cdea;font-style:italic}
-.ev.sys{--c:#666;color:var(--mut);font-size:12.5px}
-.ev.wait{border-left-color:var(--pri);animation:in .35s ease,breath 1.6s ease-in-out infinite}@keyframes breath{50%{opacity:.55}}
+.ev .who{font-size:.68rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.1em}
+.ev.think .tx{color:#c3c9e6;font-style:italic}
+.ev.sys{--c:#4a5070;color:var(--mut);font-size:.8rem}
 .ev.err{--c:var(--err)}
-.ev details{margin-top:6px}
-.ev summary{font-size:12px;color:var(--pri);cursor:pointer}
-.ev pre{white-space:pre-wrap;font-size:11.5px;max-height:240px;overflow:auto;background:rgba(0,0,0,.3);padding:8px;border-radius:10px;margin:6px 0 0}
-.user{align-self:flex-end;max-width:88%;padding:11px 15px;border-radius:20px 20px 6px 20px;background:linear-gradient(135deg,#4f6dff,#8f52ff);font-size:14.5px;animation:in .3s;box-shadow:0 8px 24px rgba(90,80,255,.35)}
-.res{padding:16px 16px 12px;border-radius:var(--r);background:rgba(20,24,48,.72);border:1px solid rgba(138,180,255,.35);backdrop-filter:blur(20px);animation:in .5s;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.res .hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--ok);margin-bottom:4px}
-.md{font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
-.md h2,.md h3,.md h4,.md h5{margin:14px 0 6px;line-height:1.25}
-.md h2{font-size:19px}.md h3{font-size:16.5px}
-.md p{margin:6px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}
-.md a{color:var(--pri)}
-.md code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:6px;font-size:.9em}
-.md pre{background:rgba(0,0,0,.4);padding:12px;border-radius:12px;overflow:auto}
-.md pre code{background:none;padding:0}
-.md img{max-width:100%;border-radius:14px;margin:6px 0}
-.md blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--pri);color:#c9cdea}
-.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-.tw{overflow-x:auto;margin:8px 0}
-.md table{border-collapse:collapse;font-size:13px;min-width:100%}
-.md th,.md td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.md th{background:rgba(255,255,255,.07)}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.acts button,.file{font-size:12.5px;padding:8px 12px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);color:var(--tx);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
-.file{background:rgba(126,240,193,.12);border-color:rgba(126,240,193,.35)}
-.composer{padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);}
-.cbox{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:26px;background:rgba(25,28,52,.75);border:1px solid var(--line);backdrop-filter:blur(22px);box-shadow:0 -6px 30px rgba(0,0,0,.25)}
-textarea{flex:1;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:15px;resize:none;max-height:140px;padding:9px 0;line-height:1.4}
-textarea::placeholder{color:#7d83a8}
-#go{width:46px;height:46px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#5b7cff,#a35bff);display:grid;place-items:center;font-size:19px;box-shadow:0 6px 18px rgba(110,90,255,.5);transition:.2s}
-#go.stop{background:var(--err);box-shadow:0 6px 18px rgba(255,90,110,.45)}
-#go:active{transform:scale(.9)}
-.sub{display:flex;justify-content:center;gap:8px;margin-top:6px}
-.sub button{font-size:12px;color:var(--mut);padding:4px 10px;border-radius:99px}
-.sheet{position:fixed;inset:0;z-index:20;display:none}
-.sheet.open{display:block}
-.sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);animation:fade .25s}
-@keyframes fade{from{opacity:0}}
-.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:rgba(22,25,46,.94);border-top-left-radius:28px;border-top-right-radius:28px;border:1px solid var(--line);padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);animation:up .35s cubic-bezier(.2,.9,.3,1);max-width:760px;margin:0 auto;backdrop-filter:blur(24px)}
-@keyframes up{from{transform:translateY(100%)}}
-.grab{width:42px;height:5px;border-radius:9px;background:#555b80;margin:2px auto 12px}
-.pn h3{margin:4px 0 4px;font-size:20px}
-.pn .hint{color:var(--mut);font-size:12.5px;margin:0 0 12px;line-height:1.45}
-.fld{margin:12px 0}
-.fld label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px;font-weight:600}
-.fld input,.fld select{width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--tx);font:inherit;font-size:14px;outline:0}
-.fld input:focus,.fld select:focus{border-color:var(--pri)}
-.fld small{display:block;color:#7d83a8;font-size:11.5px;margin-top:4px}
-.fld small a{color:var(--pri)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prim{width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#5b7cff,#a35bff);font-weight:700;margin-top:10px}
-.hi{padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);margin:8px 0;cursor:pointer}
-.hi b{display:block;font-size:14px;margin-bottom:3px}
-.hi span{font-size:11.5px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(30,34,64,.95);border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:13px;z-index:30;animation:in .3s}
-#office{position:relative;z-index:1;isolation:isolate;height:38vh;min-height:210px;margin:2px 12px 8px;border-radius:24px;overflow:hidden;border:1px solid var(--line);display:none;transition:height .45s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 40px rgba(0,0,0,.4);background:#141726}
-body.has3d #office{display:block}body.has3d .team{display:none}
-#office.big{height:66vh}
-#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:auto;filter:saturate(1.12) contrast(1.05)}
-#office::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));z-index:2}
-.tag{position:absolute;left:0;top:0;z-index:3;pointer-events:auto;cursor:pointer;padding:4px 8px 5px;border-radius:10px;background:rgba(10,12,28,.72);border:1px solid rgba(255,255,255,.15);text-align:center;white-space:nowrap;backdrop-filter:blur(6px);font-size:10px;line-height:1.25;transition:border-color .3s,background .3s}
-.tag b{display:block;font-size:10.5px}.tag span{display:block;color:var(--mut);font-size:9.5px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
-.tag.on{border-color:var(--c);background:rgba(20,24,52,.9);box-shadow:0 0 14px var(--c)}.tag.on span{color:#fff}
-.tag.done span{color:var(--ok)}
-.tag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:rgba(10,12,28,.72)}
-#bBig{position:absolute;right:10px;bottom:10px;z-index:4;width:34px;height:34px;border-radius:11px;background:rgba(10,12,28,.6);border:1px solid var(--line);font-size:15px;backdrop-filter:blur(8px)}
-.offlbl{position:absolute;left:12px;bottom:12px;z-index:4;font:700 10px/1 monospace;letter-spacing:1px;color:#8ab4ff;opacity:.75;pointer-events:none}
-body.has3d #hero{padding-top:12px}body.has3d #hero h2{font-size:22px}body.has3d .caps{display:none}
-h4.sec{margin:20px 0 4px;font-size:13px;color:var(--pri);text-transform:uppercase;letter-spacing:.8px}
+.ev details{margin-top:6px}.ev summary{font-size:.78rem;color:var(--acc);cursor:pointer}
+.ev pre{white-space:pre-wrap;font-size:.72rem;max-height:240px;overflow:auto;background:rgba(0,0,0,.35);padding:8px;border-radius:10px;margin:6px 0 0}
+.empty{text-align:center;color:var(--mut);padding:2.5rem 1rem;font-size:.9rem}
+
+/* formulär */
+.grp{margin:1.2rem 0 .4rem;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.card{padding:4px 14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .tx{flex:1}.row .tx b{display:block;font-weight:600;font-size:.95rem}.row .tx span{font-size:.78rem;color:var(--mut)}
+.sw{position:relative;width:52px;height:32px;flex:0 0 auto}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.14);transition:.3s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.sw input:checked+i{background:var(--acc2)}.sw input:checked+i::after{transform:translateX(20px)}
+.seg{display:flex;gap:6px;background:rgba(255,255,255,.05);padding:4px;border-radius:14px}
+.seg button{padding:.45rem .7rem;border-radius:10px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--acc);color:#0a0d1c}
+.fld{margin:.8rem 0}
+.fld label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:.35rem;font-weight:600}
+.fld input,.fld select,.fld textarea{width:100%;padding:.85rem 1rem;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font-size:.95rem;outline:0}
+.fld input:focus,.fld select:focus{border-color:var(--acc)}
+.fld small{display:block;color:var(--dim);font-size:.74rem;margin-top:.3rem}
+.fld small a{color:var(--acc)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.95rem;border-radius:16px;background:var(--glass2);border:1px solid var(--line);font-weight:700}
+.btn.pri{background:var(--acc);color:#0a0d1c;border:0;box-shadow:0 12px 30px -12px var(--acc)}
+.mem{display:flex;align-items:center;gap:10px;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.mem span{flex:1}.mem button{color:var(--mut)}
+.hi{padding:.9rem 1rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.hi b{display:block;font-size:.95rem;font-weight:600;margin-bottom:.2rem}
+.hi span{font-size:.74rem;color:var(--mut)}
+details.adv summary{cursor:pointer;color:var(--acc);font-weight:600;padding:.8rem 0}
+
+/* fråga */
+#ask{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;padding:0 14px calc(var(--sb) + 14px);background:rgba(3,4,8,.45)}
+#ask .mcard{width:100%;animation:rise .5s var(--ease)}
+#ask h3{font-size:1.35rem;line-height:1.3;margin:.6rem 0 1rem;font-weight:400}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.opts button{text-align:left;padding:.95rem 1.1rem;border-radius:16px;background:rgba(134,168,255,.1);border:1px solid rgba(134,168,255,.28);font-weight:600;font-size:1rem}
+
+/* introduktion */
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(to top,rgba(7,8,13,.97) 45%,rgba(7,8,13,.6));padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 20px)}
+.istep{animation:rise .6s var(--ease)}
+.istep h2{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.08;margin:.5rem 0 .8rem}
+.istep h2 em{font-style:normal;color:var(--acc2)}
+.istep p.lead{color:var(--mut);font-size:1rem;line-height:1.55;margin:0 0 1.2rem}
+.feat{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.feat .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(134,168,255,.12);color:var(--acc);border:1px solid rgba(134,168,255,.25);flex:0 0 auto}
+.feat b{display:block;font-size:.98rem}.feat span{font-size:.85rem;color:var(--mut)}
+.choose{display:grid;gap:10px;margin-bottom:1rem}
+.choose button{text-align:left;padding:1rem 1.1rem;border-radius:20px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);display:flex;gap:12px;align-items:center}
+.choose button.on{border-color:var(--acc2);background:rgba(126,240,193,.08)}
+.choose b{display:block;font-family:Sora;font-weight:600;font-size:1.05rem}.choose span{font-size:.84rem;color:var(--mut)}
+.dots{display:flex;gap:6px;justify-content:center;margin:1rem 0 0}
+.dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.18);transition:.3s}
+.dots i.on{width:22px;background:var(--acc)}
+.irow{display:flex;gap:10px;margin-top:.4rem}
+.irow .btn{flex:1}
+.keybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:.9rem 1rem;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:8px;color:var(--ink);text-decoration:none}
+.keybtn b{display:block;font-size:.95rem}.keybtn span{font-size:.78rem;color:var(--mut)}
+.keybtn .tg{margin-left:auto;font-size:.66rem;padding:.25rem .55rem;border-radius:99px;background:rgba(126,240,193,.14);color:var(--acc2);font-weight:700;letter-spacing:.06em}
+
+/* laddning + toast */
+#boot{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);transition:opacity .7s}
+#boot .mark{width:64px;height:64px;border-radius:22px;animation:breathe 1.6s ease-in-out infinite}
+#boot .mark svg{width:34px;height:34px}
+@keyframes breathe{50%{transform:scale(1.08);box-shadow:0 0 50px -6px #5d7dff}}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 110px);transform:translateX(-50%);z-index:70;background:rgba(20,24,44,.95);border:1px solid var(--line);padding:.7rem 1.1rem;border-radius:99px;font-size:.88rem;animation:fadein .3s;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:820px){.tiles{grid-template-columns:repeat(3,1fr)}#home,#mission{max-width:820px;margin:0 auto;left:0;right:0}}
 </style>
 </head>
-<body>
-<div class="aurora"><i></i><i></i><i></i></div>
+<body class="home">
+<div id="boot"><div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M5 19l2.5-2.5M16.5 7.5 19 5"/></svg></div></div>
+<div id="office"><canvas id="gl"></canvas></div>
+<div class="scrim"></div>
 
-<header>
-  <div class="logo">🛰️</div>
-  <div><h1>Agentkåren</h1><small>Ditt AI-team som gör vad du ber om</small></div>
+<header class="top">
+  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M5 19l2.5-2.5M16.5 7.5 19 5"/></svg></div><div><h1>Agentkåren</h1><small>Ditt AI-team</small></div></div>
   <div class="sp"></div>
-  <span id="prov">⚡ –</span>
-  <button class="hbtn" id="bHist" title="Historik">🕘</button>
-  <button class="hbtn" id="bSet" title="Inställningar">⚙️</button>
+  <span id="prov">–</span>
+  <button class="ib press" id="bHist" aria-label="Historik"></button>
+  <button class="ib press" id="bSet" aria-label="Inställningar"></button>
 </header>
 
-<section class="team" id="team"></section>
-<div id="office"><canvas id="gl"></canvas><button id="bBig" title="Förstora">⛶</button><div class="offlbl">● LIVE · KONTORET</div></div>
+<section id="home" class="layer">
+  <div class="hello"><div class="eyebrow" id="greet">God dag</div><h2>Vad ska teamet <em>göra åt dig</em>?</h2></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="recent" id="recent"></div>
+</section>
 
-<main id="main">
-  <div id="hero">
-    <h2>Vad ska teamet göra?</h2>
-    <p>Beskriv uppdraget. Chefen delar upp det, delegerar till specialister – och anställer nya agenter vid behov.</p>
-    <div class="caps"><span>🔎 Webbsök</span><span>🕷️ Skrapning</span><span>📄 Läs sidor</span><span>🧮 Kör kod</span><span>🔌 API:er</span><span>🎨 Bilder</span><span>💾 Filer</span><span>👥 Parallellt</span><span>💪 Ger aldrig upp</span></div>
-    <div class="chips" id="chips"></div>
+<section id="mission" class="layer hide">
+  <div class="mcard">
+    <div class="mtop"><span class="dot"></span><span>Teamet jobbar</span><span class="num" id="mTime">0:00</span></div>
+    <div class="mtask" id="mTask"></div>
+    <div class="msay"><div class="av" id="mAv">C</div><p id="mSay">Chefen läser ditt uppdrag…</p></div>
+    <div class="steps" id="mSteps"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="slabel"><span>Steg <b class="num" id="mStepN">1</b> av 5</span><b id="mStepL">Förstår uppdraget</b></div>
+    <div class="wait" id="mWait"><i></i><span>Väntar på AI-svar… <b class="num" id="mWaitT">0 s</b></span></div>
+    <div class="mbtns"><button class="press" id="bLog"></button><button class="press st" id="bStop"></button></div>
   </div>
-  <div id="feed"></div>
-</main>
+</section>
 
-<footer class="composer">
+<footer id="dock" class="layer">
   <div class="cbox">
-    <textarea id="inp" rows="1" placeholder="Ge teamet ett uppdrag…"></textarea>
-    <button id="go" title="Skicka">➤</button>
+    <button id="mic" class="press" aria-label="Tala in uppdrag"></button>
+    <div class="inwrap"><textarea id="inp" rows="1" placeholder="Skriv eller prata…"></textarea><button id="send" class="press" aria-label="Skicka" disabled></button></div>
   </div>
-  <div class="sub"><button id="bNew">＋ Nytt uppdrag</button></div>
 </footer>
 
-<div class="sheet" id="sheet"><div class="bk"></div><div class="pn" id="pn"></div></div>
+<div class="sheet" id="sheet"><div class="bk"></div><div class="pn"><div class="grab"></div><div id="sheetIn" style="display:flex;flex-direction:column;min-height:0"></div></div></div>
+<div id="log" hidden></div>
 
 <script>
 'use strict';
@@ -220,7 +339,7 @@ function provOrder(){
   const o=['groq','gemini','openrouter','pollinations','custom'].filter(p=>S.keys[p]&&(p!=='custom'||S.customUrl));
   return o.length?o:['pollinations'];
 }
-function setProvBadge(p){$('#prov').textContent='⚡ '+(p?PROV[p].name:provOrder().map(x=>PROV[x].name)[0])}
+function setProvBadge(p){const e=$('#prov');if(e)e.textContent=p?PROV[p].name:(hasKey()?provOrder().map(x=>PROV[x].name)[0]:'Ingen AI-nyckel')}
 
 /* ========== LLM ========== */
 let CALLS=0;
@@ -318,7 +437,6 @@ async function pickModel(p,lite){
   }catch{return null}
 }
 let WAITEL=null;
-function waitStart(){const d=document.createElement('div');d.className='ev sys wait';d.innerHTML='<div class="bd">⏳ Väntar på AI-svar… <b>0 s</b></div>';feed.append(d);scrollEnd();const t0=Date.now();const iv=setInterval(()=>{const b=d.querySelector('b');if(b)b.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);return()=>{clearInterval(iv);d.remove()}}
 async function llm(messages,useRes){
   const stop=waitStart();
   try{
@@ -342,28 +460,31 @@ async function llm2(messages){
   throw last||new Error('Ingen AI-leverantör tillgänglig');
 }
 
-/* ========== Webb / skrapning ========== */
-const PROXIES=[
-  u=>u,
-  u=>S.proxy?S.proxy.replace('{url}',encodeURIComponent(u)):null,
+/* ========== Webb / skrapning ==========
+   Testat dec 2026: de flesta publika CORS-proxyer är nere/blockerade. Jina Reader fungerar
+   och renderar även JS-sidor, så den används direkt efter ett snabbt direktförsök. */
+const PUBLIC_PROXIES=[
   u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
   u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u),
   u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
 ];
 function normUrl(u){u=String(u||'').trim();if(!u)throw new Error('url saknas');if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
+const DEAD=new Set();
+async function tryGet(u,opt,ms){const r=await tfetch(u,opt,ms);if(!r.ok)throw new Error(String(r.status));const t=await r.text();if(t.length<30)throw new Error('tomt');return t}
+async function jina(url,fmt){
+  const h={};if(fmt)h['X-Return-Format']=fmt;
+  const t=await tryGet('https://r.jina.ai/'+url,{headers:h},35000);
+  if(/^\s*\{"data":null,"code":4\d\d/.test(t))throw new Error('jina '+t.slice(0,80));
+  return t;
+}
 async function fetchRaw(url){
   url=normUrl(url);const errs=[];
-  for(const f of PROXIES){
-    const pu=f(url);if(!pu)continue;
-    try{
-      const r=await tfetch(pu,{},pu===url?8000:20000);
-      if(!r.ok){errs.push(r.status);continue}
-      const t=await r.text();if(t.length<30){errs.push('tomt');continue}
-      return t;
-    }catch(e){if(isAbort(e))throw e;errs.push(e.name==='AbortError'?'timeout':'blockerad')}
-  }
-  try{const r=await tfetch('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},35000);if(r.ok)return await r.text()}catch(e){if(isAbort(e))throw e}
-  throw new Error(`Kunde inte hämta ${url} (${errs.join(', ')})`);
+  try{return await tryGet(url,{},7000)}catch(e){if(isAbort(e))throw e;errs.push('direkt')}
+  if(S.proxy){try{return await tryGet(S.proxy.replace('{url}',encodeURIComponent(url)),{},20000)}catch(e){if(isAbort(e))throw e;errs.push('egen proxy')}}
+  try{return await jina(url,'html')}catch(e){if(isAbort(e))throw e;errs.push('jina')}
+  for(const f of PUBLIC_PROXIES){const k=f('x').slice(0,25);if(DEAD.has(k))continue;
+    try{return await tryGet(f(url),{},8000)}catch(e){if(isAbort(e))throw e;DEAD.add(k);errs.push('proxy')}}
+  throw new Error(`Kunde inte hämta ${url} (${errs.join(', ')}). Sidan blockerar troligen robotar – prova en annan källa.`);
 }
 const parseDoc=html=>new DOMParser().parseFromString(html,'text/html');
 const abs=(h,base)=>{try{return new URL(h,base).href}catch{return h}};
@@ -374,22 +495,24 @@ function htmlToText(html){
   const t=(d.body?.textContent||'').replace(/[ \t\u00a0]+/g,' ').replace(/\n\s*\n+/g,'\n\n').trim();
   return (title?`TITEL: ${title}\n\n`:'')+t;
 }
+const blocked=t=>/Access Denied|Just a moment|Attention Required|bots use DuckDuckGo|captcha|Enable JavaScript and cookies/i.test(String(t).slice(0,1500));
 async function readPage({url}){
   url=normUrl(url);
-  try{const r=await tfetch('https://r.jina.ai/'+url,{},35000);if(r.ok){const t=await r.text();if(t.length>150)return trunc(t,14000)}}catch(e){if(isAbort(e))throw e}
-  return trunc(htmlToText(await fetchRaw(url)),14000);
+  try{const t=await jina(url);if(t.length>150&&!blocked(t))return trunc(t,14000)}catch(e){if(isAbort(e))throw e}
+  const html=await fetchRaw(url);if(blocked(html))throw new Error('Sidan '+url+' blockerar automatisk läsning. Välj en annan källa.');
+  return trunc(htmlToText(html),14000);
 }
 async function scrape({url,selector,attr='text',limit=60}){
   if(!selector)throw new Error('selector saknas');
-  url=normUrl(url);const d=parseDoc(await fetchRaw(url));
+  url=normUrl(url);const html=await fetchRaw(url);if(blocked(html))throw new Error('Sidan blockerar skrapning. Prova read_page eller en annan källa.');
+  const d=parseDoc(html);
   let els;try{els=[...d.querySelectorAll(selector)]}catch{throw new Error('Ogiltig CSS-selektor: '+selector)}
   if(!els.length){
     const cnt={};d.querySelectorAll('[class]').forEach(e=>e.classList.forEach(c=>cnt[c]=(cnt[c]||0)+1));
     const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([c,n])=>`.${c}(${n})`).join(' ');
-    return `0 träffar för "${selector}". Sidan kan vara JS-renderad – testa read_page. Vanliga klasser: ${top}`;
+    return `0 träffar för "${selector}". Prova read_page. Vanliga klasser på sidan: ${top}`;
   }
-  const sel=els.slice(0,Math.min(+limit||60,200));
-  const out=sel.map(el=>{
+  const out=els.slice(0,Math.min(+limit||60,200)).map(el=>{
     if(attr==='text')return clean(el.textContent);
     if(attr==='html')return el.outerHTML.slice(0,700);
     const v=el.getAttribute(attr);return (attr==='href'||attr==='src')&&v?abs(v,url):v;
@@ -397,33 +520,43 @@ async function scrape({url,selector,attr='text',limit=60}){
   return {url,selector,traffar:els.length,data:out};
 }
 async function links({url,filter=''}){
-  url=normUrl(url);const d=parseDoc(await fetchRaw(url));const f=String(filter).toLowerCase();const seen=new Set();const out=[];
-  d.querySelectorAll('a[href]').forEach(a=>{
-    const h=abs(a.getAttribute('href'),url);if(!/^https?:/.test(h)||seen.has(h))return;
-    const t=clean(a.textContent).slice(0,90);if(f&&!(t.toLowerCase().includes(f)||h.toLowerCase().includes(f)))return;
-    seen.add(h);out.push(`${t||'(ingen text)'} → ${h}`);
-  });
+  url=normUrl(url);const f=String(filter).toLowerCase();const seen=new Set();const out=[];
+  const add=(t,h)=>{h=abs(h,url);if(!/^https?:/.test(h)||seen.has(h))return;t=clean(t).slice(0,90);if(f&&!(t.toLowerCase().includes(f)||h.toLowerCase().includes(f)))return;seen.add(h);out.push(`${t||'(ingen text)'} → ${h}`)};
+  try{const html=await fetchRaw(url);if(!blocked(html))parseDoc(html).querySelectorAll('a[href]').forEach(a=>add(a.textContent,a.getAttribute('href')))}catch(e){if(isAbort(e))throw e}
+  if(!out.length){try{const t=await jina(url);for(const m of t.matchAll(/\[([^\]]{1,120})\]\((https?:\/\/[^)\s]+)\)/g))add(m[1],m[2])}catch(e){if(isAbort(e))throw e}}
+  if(!out.length)return 'Hittade inga länkar – sidan blockerar troligen robotar. Prova search för att hitta rätt sida.';
   return `${out.length} länkar:\n`+out.slice(0,120).join('\n');
 }
 async function fetchJson({url}){
-  const t=await fetchRaw(url);try{return trunc(JSON.stringify(JSON.parse(t),null,1),12000)}catch{return trunc(t,12000)}
+  url=normUrl(url);let t;
+  try{t=await tryGet(url,{},12000)}catch(e){if(isAbort(e))throw e}
+  if(!t){try{t=await jina(url,'text')}catch(e){if(isAbort(e))throw e}}
+  if(!t)t=await fetchRaw(url);
+  const j=t.indexOf('{')>=0||t.indexOf('[')>=0?t.slice(Math.min(...['{','['].map(c=>t.indexOf(c)).filter(i=>i>=0))):t;
+  try{return trunc(JSON.stringify(JSON.parse(j.replace(/<\/pre>[\s\S]*$/,'')),null,1),12000)}catch{}
+  if(/<pre[^>]*>/i.test(t)){const p=parseDoc(t).querySelector('pre')?.textContent;if(p){try{return trunc(JSON.stringify(JSON.parse(p),null,1),12000)}catch{return trunc(p,12000)}}}
+  return trunc(t,12000);
 }
+function bingUrl(h){try{const u=new URL(h.replace(/&amp;/g,'&'),'https://www.bing.com');const p=u.searchParams.get('u');if(p&&p.startsWith('a1')){let s=p.slice(2).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return decodeURIComponent(escape(atob(s)))}return u.href}catch{return h}}
 async function search({query,n=8}){
   if(!query)throw new Error('query saknas');const q=encodeURIComponent(query);
-  const ddg=href=>{try{const u=new URL(href,'https://duckduckgo.com');return u.searchParams.get('uddg')||u.href}catch{return href}};
+  try{
+    const html=await jina(`https://www.bing.com/search?q=${q}&cc=se&mkt=sv-SE&setlang=sv`,'html');
+    const d=parseDoc(html);
+    const res=[...d.querySelectorAll('li.b_algo')].map(li=>{const a=li.querySelector('h2 a');if(!a)return null;
+      return {titel:clean(a.textContent),url:bingUrl(a.getAttribute('href')||''),utdrag:clean(li.querySelector('.b_caption p,.b_lineclamp2,.b_lineclamp3,p')?.textContent).slice(0,300)}}).filter(x=>x&&/^https?:/.test(x.url)).slice(0,n);
+    if(res.length)return res;
+  }catch(e){if(isAbort(e))throw e}
   try{
     const d=parseDoc(await fetchRaw('https://html.duckduckgo.com/html/?q='+q));
+    const ddg=href=>{try{const u=new URL(href,'https://duckduckgo.com');return u.searchParams.get('uddg')||u.href}catch{return href}};
     const res=[...d.querySelectorAll('.result:not(.result--ad)')].map(r=>{const a=r.querySelector('.result__a');return a&&{titel:clean(a.textContent),url:ddg(a.getAttribute('href')),utdrag:clean(r.querySelector('.result__snippet')?.textContent)}}).filter(x=>x&&x.url).slice(0,n);
     if(res.length)return res;
   }catch(e){if(isAbort(e))throw e}
-  try{
-    const d=parseDoc(await fetchRaw('https://lite.duckduckgo.com/lite/?q='+q));
-    const res=[...d.querySelectorAll('a.result-link')].map(a=>({titel:clean(a.textContent),url:ddg(a.getAttribute('href'))})).slice(0,n);
-    if(res.length)return res;
-  }catch(e){if(isAbort(e))throw e}
-  try{const r=await tfetch('https://r.jina.ai/https://www.bing.com/search?q='+q,{},35000);if(r.ok){const t=await r.text();if(t.length>300)return 'Sökresultat (Bing, råtext):\n'+trunc(t,7000)}}catch(e){if(isAbort(e))throw e}
   const r=await tfetch(`https://sv.wikipedia.org/w/api.php?action=query&list=search&srsearch=${q}&format=json&origin=*&srlimit=${n}`);
-  const j=await r.json();return (j.query?.search||[]).map(s=>({titel:s.title,url:'https://sv.wikipedia.org/wiki/'+encodeURIComponent(s.title.replace(/ /g,'_')),utdrag:clean(s.snippet.replace(/<[^>]+>/g,''))}));
+  const j=await r.json();const res=(j.query?.search||[]).map(s=>({titel:s.title,url:'https://sv.wikipedia.org/wiki/'+encodeURIComponent(s.title.replace(/ /g,'_')),utdrag:clean(s.snippet.replace(/<[^>]+>/g,''))}));
+  if(!res.length)return 'Inga sökträffar just nu. Prova andra sökord eller gå direkt till en känd sajt med read_page.';
+  return res;
 }
 
 /* ========== Kod / filer / bild / anteckningar ========== */
@@ -455,7 +588,7 @@ function note({text}){NOTES.push(clean(text));window.OFFICE?.notes(NOTES);return
 /* ========== Agenter ========== */
 const BASE_TOOLS=['search','read_page','scrape','links','fetch_json','run_js','save_file','image','note'];
 const AG={
-  chef:{name:'Chef',emoji:'🧭',c:'#8ab4ff',role:'Du är Chef och leder ett team av AI-agenter. Du kan lösa ALLA typer av uppdrag. Planera, dela upp i deluppdrag, delegera till rätt specialist (gärna parallellt), granska rapporterna och leverera ett komplett, välformaterat slutsvar. Enkla saker löser du själv direkt. Saknas en specialist anställer du en ny genom delegate med nytt agentnamn och role.',tools:[...BASE_TOOLS,'delegate','delegate_parallel']},
+  chef:{name:'Chef',emoji:'🧭',c:'#8ab4ff',role:'Du är Chef och leder ett team av AI-agenter. Du kan lösa ALLA typer av uppdrag. Planera, dela upp i deluppdrag, delegera till rätt specialist (gärna parallellt), granska rapporterna och leverera ett komplett, välformaterat slutsvar. Enkla saker löser du själv direkt. Saknas en specialist anställer du en ny genom delegate med nytt agentnamn och role.',tools:[...BASE_TOOLS,'delegate','delegate_parallel','ask_user','remember']},
   forskare:{name:'Forskare',emoji:'🔎',c:'#7ef0c1',role:'Du är Forskare. Du söker på webben, läser flera källor, korskontrollerar fakta och rapporterar koncist med käll-URL:er.',tools:['search','read_page','links','fetch_json','note']},
   skrapare:{name:'Skrapare',emoji:'🕷️',c:'#ffb86b',role:'Du är Skrapare. Du extraherar strukturerad data från webbsidor. Strategi: läs sidan eller använd scrape med html-attr för att hitta struktur, välj precisa CSS-selektorer, extrahera, städa med run_js, spara som CSV/JSON med save_file. Hitta och använd gärna öppna API:er/RSS.',tools:['search','read_page','scrape','links','fetch_json','run_js','save_file','note']},
   analytiker:{name:'Analytiker',emoji:'🧮',c:'#c49bff',role:'Du är Analytiker. Du räknar, jämför, bearbetar och sammanfattar data med JavaScript (run_js) och hämtar data från API:er. Visa siffror i tabeller.',tools:['run_js','fetch_json','read_page','save_file','note']},
@@ -478,13 +611,15 @@ const TOOLDOC={
   image:['Skapar bild','🎨','{"prompt":"detaljerad beskrivning på engelska"} – genererar bild'],
   note:['Antecknar','📝','{"text":"..."} – delar viktig info med hela teamet'],
   delegate:['Delegerar','📨','{"agent":"forskare|skrapare|analytiker|skribent|<nytt namn>","task":"detaljerat, självständigt deluppdrag","role":"beskrivning (bara för ny agent)"} – ger deluppdrag, får rapport'],
+  ask_user:['Frågar dig','❓','{"question":"kort tydlig fråga","options":["val 1","val 2"]} – frågar användaren och väntar på svar (options valfritt)'],
+  remember:['Kommer ihåg','🧠','{"fact":"kort varaktig fakta om användaren, t.ex. Bor i Luleå"} – sparar till kommande uppdrag'],
   delegate_parallel:['Delegerar parallellt','🚀','{"jobs":[{"agent":"...","task":"..."},...]} – kör upp till 4 deluppdrag samtidigt'],
 };
 function sysPrompt(A){
   const team=Object.entries(AG).filter(([k])=>k!=='chef').map(([k,a])=>`- ${k}: ${a.role.slice(0,110)}`).join('\n');
   return `${A.role}
 
-Datum: ${new Date().toLocaleString('sv-SE')}. Svara på svenska.
+Datum: ${new Date().toLocaleString('sv-SE')}. Svara på svenska.${MEM.length?`\n\nOM ANVÄNDAREN (använd när det hjälper, t.ex. ort för butiker och väder):\n- ${MEM.slice(-20).join('\n- ')}`:''}
 
 VERKTYG:
 ${A.tools.map(t=>`- ${t} ${TOOLDOC[t][2]}`).join('\n')}
@@ -492,7 +627,7 @@ ${A.tools.includes('delegate')?`\nTEAM:\n${team}\n`:''}
 PROTOKOLL – svara ALLTID med exakt ett JSON-objekt, inget annat:
 {"thought":"kort tanke","tool":"verktygsnamn","args":{...}}
 eller när du är klar:
-{"thought":"kort tanke","final":"komplett slutsvar i markdown"}
+{"thought":"kort tanke","final":"komplett slutsvar i markdown"${A.tools.includes('delegate')?',"suggestions":["kort följdförslag 1","kort följdförslag 2"]':''}}
 
 REGLER:
 - Ett verktyg per steg. Vänta på RESULTAT innan nästa.
@@ -500,7 +635,12 @@ REGLER:
 - Om något misslyckas: byt strategi (annan källa, read_page istället för scrape, sök efter API).
 - Du AVBÖJER ALDRIG ett uppdrag och ger ALDRIG upp. Är en väg blockerad hittar du en annan – prova minst 3 olika strategier (andra källor, sök efter API/RSS, read_page, egen kod i run_js, delegera).
 - Om något trots allt inte går att få fram exakt: leverera närmaste bästa resultat och redovisa kort vad som gjordes. Svara aldrig bara "det går inte".
-- Slutsvaret ska vara fullständigt och direkt användbart: tabeller, listor, kod, länkar.${NOTES.length?`\n\nTEAMETS ANTECKNINGAR:\n- ${NOTES.slice(-15).join('\n- ')}`:''}`;
+- Slutsvaret ska vara fullständigt och direkt användbart: tabeller, listor, kod, länkar.
+- SLUTSVARETS FORM: börja med 1–3 korta meningar (ingen rubrik) som svarar direkt på frågan. Därefter detaljer med korta rubriker, punktlistor och en tabell vid jämförelser. Länka källorna.${U.simple?`
+- Användaren vill ha ENKELT språk: korta meningar, vardagsord, inga facktermer eller förkortningar. Håll det kort om inte mer verkligen behövs.`:''}${A.tools.includes('ask_user')?`
+- Använd ask_user bara om uppdraget verkligen inte går att tolka eller om ett val avgör allt (t.ex. budget). Annars gör rimliga antaganden och nämn dem. Använd remember när användaren berättar något varaktigt om sig själv.
+- Ge 2–3 korta "suggestions" (följduppdrag användaren troligen vill göra härnäst) i slutsvaret.`:''}
+- GRATIS API:ER utan nyckel (använd med fetch_json): väder https://api.open-meteo.com/v1/forecast?latitude=65.58&longitude=22.15&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe/Stockholm · orter→koordinater https://geocoding-api.open-meteo.com/v1/search?name=Luleå&language=sv · valuta https://api.frankfurter.app/latest?from=EUR&to=SEK · Wikipedia https://sv.wikipedia.org/api/rest_v1/page/summary/Titel · elpris idag https://www.elprisetjustnu.se/api/v1/prices/${new Date().toISOString().slice(0,4)}/${new Date().toISOString().slice(5,10)}_SE1.json (SE1–SE4).${NOTES.length?`\n\nTEAMETS ANTECKNINGAR:\n- ${NOTES.slice(-15).join('\n- ')}`:''}`;
 }
 function sanitizeJson(s){
   let o='',inS=false,e=false;
@@ -551,10 +691,11 @@ async function runAgent(id,task,depth,msgs,forceRes){
         emit(depth?'chef':id,'hand',depth?`💪 → <b>${esc(A.name)}</b>: Ge inte upp – hitta en annan väg!`:'💪 Ger inte upp – testar en ny strategi',null,true);
         window.OFFICE?.log(depth?'chef':id,'💪 Ge inte upp!');
         m.push({role:'user',content:'Avböj inte och ge inte upp. Det finns nästan alltid en annan väg: andra källor, sök efter ett öppet API eller RSS, read_page, skriv egen kod med run_js'+(A.tools.includes('delegate')?', delegera till en specialist eller anställ en ny':'')+'. Prova en helt ny strategi nu och leverera bästa möjliga resultat.'});continue}
+      if(id==='chef'&&Array.isArray(act.suggestions))LASTSUG=act.suggestions.map(x=>clean(String(x))).filter(Boolean).slice(0,3);
       status(id,'Klar',0,1);return fin}
     const tn=act.tool;
     if(!TOOLDOC[tn]||!A.tools.includes(tn)){m.push({role:'user',content:`Verktyget "${tn}" finns inte för dig. Tillåtna: ${A.tools.join(', ')}`});continue}
-    const [lab,ico]=TOOLDOC[tn];status(id,lab+'…',1);window.OFFICE?.log(id,`${ico} ${lab}: ${argSum(tn,act.args)}`);
+    const [lab,ico]=TOOLDOC[tn];status(id,lab+'…',1);onTool(id,tn,act.args||{});window.OFFICE?.log(id,`${ico} ${lab}: ${argSum(tn,act.args)}`);
     const ev=tn.startsWith('delegate')?null:emit(id,'tool',`<b>${ico} ${lab}</b> ${esc(argSum(tn,act.args))}`,null,true);
     let out;
     try{out=await TOOLS[tn](act.args||{},{agent:id,depth})}catch(e){if(isAbort(e))throw e;out='FEL: '+e.message}
@@ -582,7 +723,7 @@ async function delegate({agent,task,role},ctx){
     if(tries===1&&reserveOk()){emit(ctx.agent,'hand',`🔁 <b>Reservmodellen</b> tar över för ${esc(AG[id].name)}`,null,true);window.OFFICE?.log(id,'🔁 Reserv tar över')}
     r=await runAgent(id,`${task}\n\nDITT FÖRRA FÖRSÖK GODKÄNDES INTE:\n${r.slice(0,1500)}\n\nAvböj inte. Använd en helt annan strategi (andra källor, öppna API:er, RSS, read_page, egen kod med run_js) och leverera ett konkret resultat.`,ctx.depth+1,null,tries===1);
   }
-  const ev=emit(id,'done',`✅ Rapport till Chef`,null,true);detail(ev,r);
+  const ev=emit(id,'done',`✅ Rapport till Chef`,null,true);detail(ev,r);setPhase(2);sayLine(id,'Klart! Jag lämnar min rapport till Chefen');
   return `RAPPORT från ${AG[id].name}:\n${r}`;
 }
 async function delegateParallel({jobs=[]},ctx){
@@ -590,44 +731,163 @@ async function delegateParallel({jobs=[]},ctx){
   const rs=await Promise.all(js.map(j=>delegate(j,ctx).catch(e=>{if(isAbort(e))throw e;return `FEL från ${j.agent}: ${e.message}`})));
   return rs.join('\n\n---\n\n');
 }
-const TOOLS={search,read_page:readPage,scrape,links,fetch_json:fetchJson,run_js:runJs,save_file:saveFile,image,note,delegate,delegate_parallel:delegateParallel};
+const TOOLS={ask_user:askUser,remember,search,read_page:readPage,scrape,links,fetch_json:fetchJson,run_js:runJs,save_file:saveFile,image,note,delegate,delegate_parallel:delegateParallel};
 
-const hasKey=()=>['gemini','groq','openrouter','pollinations'].some(p=>S.keys[p])||(S.keys.custom&&S.customUrl);
-function keyCard(task,kind){
-  const d=document.createElement('div');d.className='res';
-  d.innerHTML=kind==='groq'?`<div class="hd" style="color:#ffd36e">⚡ Lägg till Groq som reserv</div><div class="md"><p>Geminis gratiskvot räcker inte för ett helt agentteam. <b>Groq</b> är gratis, mycket snabbt och tar över automatiskt:</p><ol><li>Öppna <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> och logga in</li><li>Tryck <b>Create API Key</b> och kopiera (börjar med gsk_)</li><li>Klistra in här</li></ol></div>`
-  :`<div class="hd" style="color:#ffd36e">🔑 Teamet behöver en AI-nyckel</div><div class="md"><p>Den gratis AI:n utan nyckel är nedlagd. En <b>gratis Gemini-nyckel</b> tar 1 minut:</p><ol><li>Öppna <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> och logga in med Google</li><li>Tryck <b>Create API key</b> och kopiera den</li><li>Klistra in här</li></ol></div>`;
-  d.innerHTML+=`
-  <div class="fld"><input id="kq" type="password" placeholder="${kind==='groq'?'gsk_…':'AIza… / AQ.…'}" autocomplete="off"></div><div class="acts"><button id="kqs" class="file" style="font-weight:700">✅ Spara & kör uppdraget</button><button id="kqp">📋 Klistra in</button></div>`;
-  feed.append(d);scrollEnd();
-  d.querySelector('#kqp').onclick=async()=>{try{d.querySelector('#kq').value=(await navigator.clipboard.readText()).trim()}catch{toast('Klistra in manuellt')}};
-  d.querySelector('#kqs').onclick=()=>{const v=d.querySelector('#kq').value.trim();if(v.length<20)return toast('Ogiltig nyckel');
-    if(/^sk_|^pk_/.test(v))S.keys.pollinations=v;else if(/^gsk_/.test(v))S.keys.groq=v;else if(/^sk-or-/.test(v))S.keys.openrouter=v;else S.keys.gemini=v;
-    saveS();setProvBadge();d.remove();toast('Nyckel sparad');if(task){CONV=null;inp.value=task;start()}};
+
+/* ========== Ikoner ========== */
+const IC={
+  mic:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  send:'<path d="M5 12h13M13 6l6 6-6 6"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  speak:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  arrow:'<path d="M9 18l6-6-6-6"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
+  calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
+  team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-5-6.7"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  paste:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+};
+const ico=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
+
+/* ========== Visning / läge ========== */
+const UI_DEF={simple:false,fs:1,sound:true,autoRead:false,introDone:false};
+let U;try{U={...UI_DEF,...JSON.parse(localStorage.ak_ui||'{}')}}catch{U={...UI_DEF}}
+const saveU=()=>localStorage.ak_ui=JSON.stringify(U);
+function applyU(){document.documentElement.classList.toggle('simple',U.simple);document.documentElement.style.setProperty('--fs',U.fs)}
+applyU();
+let MEM;try{MEM=JSON.parse(localStorage.ak_mem||'[]')}catch{MEM=[]}
+const saveMem=()=>localStorage.ak_mem=JSON.stringify(MEM.slice(-40));
+
+/* ========== Ljud (syntetiskt, inga filer) ========== */
+let AC=null;
+function snd(kind){
+  if(!U.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+    if(kind==='tick'){o.type='square';o.frequency.value=1800+Math.random()*600;g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.start(t);o.stop(t+.05)}
+    else if(kind==='pop'){o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(880,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22)}
+    else if(kind==='done'){[660,880,1320].forEach((f,i)=>{const o2=AC.createOscillator(),g2=AC.createGain();o2.type='sine';o2.frequency.value=f;o2.connect(g2);g2.connect(AC.destination);g2.gain.setValueAtTime(0,t+i*.12);g2.gain.linearRampToValueAtTime(.07,t+i*.12+.02);g2.gain.exponentialRampToValueAtTime(.0001,t+i*.12+.6);o2.start(t+i*.12);o2.stop(t+i*.12+.65)})}
+    else if(kind==='ask'){o.type='triangle';o.frequency.setValueAtTime(740,t);o.frequency.setValueAtTime(990,t+.14);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.36)}
+  }catch{}
 }
-/* ========== UI ========== */
-const feed=$('#feed'),main=$('#main'),inp=$('#inp'),go=$('#go');
-let RUN={busy:false,ctrl:null},CONV=null,CUR=null;
-function renderTeam(fresh){
-  $('#team').innerHTML=Object.entries(AG).map(([k,a])=>`<div class="ag${k===fresh?' new':''}" id="ag-${k}" style="--c:${a.c}"><div class="orb">${a.emoji}</div><b>${esc(a.name)}</b><span>Vilar</span></div>`).join('');
+
+/* ========== Uppläsning & röst ========== */
+function plain(md){return String(md).replace(/```[\s\S]*?```/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[#*_`>|]/g,' ').replace(/-{3,}/g,' ').replace(/\s+/g,' ').trim()}
+function speakOut(text,btn){
+  if(!('speechSynthesis' in window))return toast('Uppläsning stöds inte här');
+  if(speechSynthesis.speaking){speechSynthesis.cancel();btn?.classList.remove('on');return}
+  const u=new SpeechSynthesisUtterance(plain(text).slice(0,4000));u.lang='sv-SE';u.rate=U.simple?.92:1;
+  const v=speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));if(v)u.voice=v;
+  u.onend=()=>btn?.classList.remove('on');btn?.classList.add('on');speechSynthesis.speak(u);
 }
-function status(id,txt,on,done){
-  const el=document.getElementById('ag-'+id);if(!el)return;
-  window.OFFICE?.status(id,txt,on,done);
-  el.classList.toggle('on',!!on);el.classList.toggle('done',!!done);el.querySelector('span').textContent=txt;
-  if(on)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+let REC=null;
+function listen(onText,btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Röststyrning stöds inte i den här webbläsaren');return}
+  if(REC){REC.stop();return}
+  REC=new SR();REC.lang='sv-SE';REC.interimResults=true;REC.continuous=false;
+  let final='';btn.classList.add('rec');snd('pop');
+  REC.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;final=t;onText(t,false)};
+  REC.onend=()=>{btn.classList.remove('rec');REC=null;if(final.trim())onText(final.trim(),true)};
+  REC.onerror=e=>{btn.classList.remove('rec');REC=null;if(e.error==='not-allowed')toast('Tillåt mikrofonen i webbläsaren')};
+  REC.start();
 }
-function resetTeam(){Object.keys(AG).forEach(k=>status(k,'Vilar',0,0))}
-function scrollEnd(){requestAnimationFrame(()=>main.scrollTop=main.scrollHeight)}
+
+/* ========== Begriplig "röst" för varje handling ========== */
+const host=u=>{try{return new URL(/^https?:/.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return String(u||'').slice(0,30)}};
+const q30=s=>{s=clean(s);return s.length>48?s.slice(0,46)+'…':s};
+function sayFor(id,tool,a={}){
+  const n=AG[id]?.name||'Agenten';
+  switch(tool){
+    case 'search':return `Jag söker på nätet efter ”${q30(a.query)}”`;
+    case 'read_page':return `Jag läser sidan ${host(a.url)}`;
+    case 'scrape':return `Jag plockar ut uppgifter från ${host(a.url)}`;
+    case 'links':return `Jag letar efter rätt länk på ${host(a.url)}`;
+    case 'fetch_json':return `Jag hämtar data från ${host(a.url)}`;
+    case 'run_js':return 'Jag räknar och sorterar uppgifterna';
+    case 'save_file':return `Jag sparar filen ${a.name||''} åt dig`;
+    case 'image':return 'Jag skapar en bild';
+    case 'note':return 'Jag antecknar det viktigaste';
+    case 'remember':return 'Jag kommer ihåg det till nästa gång';
+    case 'ask_user':return 'Jag behöver fråga dig en sak';
+    case 'delegate':return `${AG[slug(a.agent)]?.name||q30(a.agent)}, kan du hjälpa till? ${q30(a.task)}`;
+    case 'delegate_parallel':return `Jag delar ut jobbet till ${(a.jobs||[]).length} kollegor samtidigt`;
+  }
+  return `${n} arbetar`;
+}
+const PHASE={search:1,read_page:1,scrape:1,links:1,fetch_json:1,delegate:1,delegate_parallel:1,run_js:2,note:2,image:2,save_file:2,remember:2,ask_user:1};
+const STEPL=['Förstår uppdraget','Letar information','Bearbetar','Skriver svaret','Klart'];
+let PH=0;
+function setPhase(n){PH=Math.max(PH,Math.min(4,n));$('#mSteps').querySelectorAll('i').forEach((e,i)=>{e.className=i<PH?'on':i===PH?'on cur':''});$('#mStepN').textContent=PH+1;$('#mStepL').textContent=STEPL[PH]}
+function sayLine(id,text){
+  const a=AG[id]||AG.chef;const p=$('#mSay');
+  p.textContent=text;p.style.animation='none';void p.offsetWidth;p.style.animation='';
+  const av=$('#mAv');av.style.setProperty('--c',a.c);av.textContent=(a.name||'?')[0];
+  window.OFFICE?.say?.(id,text);
+}
+function onTool(id,tool,args){sayLine(id,sayFor(id,tool,args));setPhase(PHASE[tool]||1);snd('tick')}
+
+/* ========== Motorns UI-krokar ========== */
+const logEl=()=>$('#log');
+function status(id,txt,on,done){window.OFFICE?.status(id,txt,on,done)}
+function renderTeam(){}
 function emit(id,type,text,_,html){
-  const a=AG[id]||{name:'System',emoji:'⚙️',c:'#666'};
+  const a=AG[id]||{name:'System',c:'#555'};
   const d=document.createElement('div');d.className='ev '+type;d.style.setProperty('--c',a.c);
-  d.innerHTML=`<div class="em">${a.emoji}</div><div class="bd"><div class="who">${esc(a.name)}</div><div class="tx">${html?text:esc(text)}</div></div>`;
-  feed.append(d);scrollEnd();return d;
+  d.innerHTML=`<div class="em"></div><div class="bd"><div class="who">${esc(a.name)}</div><div class="tx">${html?text:esc(text)}</div></div>`;
+  logEl().append(d);if(LOGOPEN)d.scrollIntoView({block:'end'});
+  if(type==='think'&&!U.simple&&id!=='chef')sayLine(id,clean(text).slice(0,140));
+  if(type==='think'&&id==='chef'&&PH===0)sayLine('chef',clean(text).slice(0,140));
+  return d;
 }
-function sys(t){const d=document.createElement('div');d.className='ev sys';d.style.setProperty('--c','#555');d.innerHTML=`<div class="bd">${esc(t)}</div>`;feed.append(d);scrollEnd()}
+function sys(t){const d=document.createElement('div');d.className='ev sys';d.innerHTML=`<div class="bd">${esc(t)}</div>`;logEl().append(d)}
 function detail(ev,s){const det=document.createElement('details');det.innerHTML=`<summary>Visa resultat (${s.length} tecken)</summary><pre>${esc(trunc(s,8000))}</pre>`;ev.querySelector('.bd').append(det)}
+let WAITN=0,WAITT0=0,WAITIV=null;
+function waitStart(){
+  if(WAITN++===0){WAITT0=Date.now();$('#mWait').classList.add('on');$('#mWaitT').textContent='0 s';WAITIV=setInterval(()=>$('#mWaitT').textContent=Math.round((Date.now()-WAITT0)/1000)+' s',1000)}
+  return()=>{if(--WAITN<=0){WAITN=0;clearInterval(WAITIV);$('#mWait').classList.remove('on')}}
+}
 
+/* ========== Fråga användaren (verktyg) ========== */
+function askUser({question,options}){
+  return new Promise((resolve,reject)=>{
+    snd('ask');window.OFFICE?.status('chef','Väntar på ditt svar',1);sayLine('chef','Jag behöver fråga dig en sak');
+    const w=document.createElement('div');w.id='ask';
+    const ops=(Array.isArray(options)?options:[]).slice(0,6);
+    w.innerHTML=`<div class="mcard"><div class="mtop"><span class="dot"></span><span>Chefen undrar</span></div><h3>${esc(question||'Kan du förtydliga?')}</h3>
+      ${ops.length?`<div class="opts">${ops.map((o,i)=>`<button class="press" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
+      <div class="inwrap" style="min-height:54px"><textarea rows="1" placeholder="Skriv ditt svar…"></textarea><button class="press" id="askMic" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass2)">${ico('mic')}</button><button class="press" id="askGo" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#0a0d1c">${ico('send')}</button></div></div>`;
+    document.body.append(w);
+    const ta=w.querySelector('textarea');
+    const done=v=>{w.remove();window.OFFICE?.status('chef','Tänker…',1);resolve('Användaren svarade: '+v)};
+    w.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>done(ops[+b.dataset.i]));
+    w.querySelector('#askGo').onclick=()=>{if(ta.value.trim())done(ta.value.trim())};
+    w.querySelector('#askMic').onclick=e=>listen((t,fin)=>{ta.value=t;if(fin)done(t)},e.currentTarget);
+    RUN.ctrl?.signal.addEventListener('abort',()=>{w.remove();reject(new DOMException('Stoppad','AbortError'))},{once:true});
+  });
+}
+function remember({fact}){fact=clean(fact);if(!fact)return 'FEL: fact saknas';if(!MEM.includes(fact)){MEM.push(fact);saveMem()}return 'Sparat i minnet: '+fact}
+
+/* ========== Markdown ========== */
 function md(src){
   const blocks=[];
   src=String(src??'').replace(/```[\w-]*\n?([\s\S]*?)```/g,(m,c)=>{blocks.push(`<pre><code>${esc(c.replace(/\n$/,''))}</code></pre>`);return `\u0000${blocks.length-1}\u0000`});
@@ -636,16 +896,10 @@ function md(src){
     .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*/g,'$1<i>$2</i>')
     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
-  const tbl=rows=>{
-    const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim()));
-    const body=rows.filter(r=>!/^\s*\|?\s*:?-{2,}/.test(r));if(!body.length)return '';
-    const [h,...rest]=body;
-    return `<div class="tw"><table><thead><tr>${cells(h).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rest.map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  };
-  let h='',list=null,tb=[];
-  const fl=()=>{if(list){h+=`</${list}>`;list=null}if(tb.length){h+=tbl(tb);tb=[]}};
-  for(const ln of esc(src).split('\n')){
-    let x;
+  const tbl=rows=>{const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim()));const body=rows.filter(r=>!/^\s*\|?\s*:?-{2,}/.test(r));if(!body.length)return '';const [h,...rest]=body;
+    return `<div class="tw"><table><thead><tr>${cells(h).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rest.map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+  let h='',list=null,tb=[];const fl=()=>{if(list){h+=`</${list}>`;list=null}if(tb.length){h+=tbl(tb);tb=[]}};
+  for(const ln of esc(src).split('\n')){let x;
     if(/^\s*\|.*\|\s*$/.test(ln)){if(list){h+=`</${list}>`;list=null}tb.push(ln);continue}
     if(tb.length){h+=tbl(tb);tb=[]}
     if(/^\s*\u0000\d+\u0000\s*$/.test(ln)){fl();h+=ln.trim();continue}
@@ -655,148 +909,285 @@ function md(src){
     if(x=ln.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){fl();h+='<ol>';list='ol'}h+=`<li>${inl(x[1])}</li>`;continue}
     if(x=ln.match(/^&gt;\s?(.*)/)){fl();h+=`<blockquote>${inl(x[1])}</blockquote>`;continue}
     if(!ln.trim()){fl();continue}
-    fl();h+=`<p>${inl(ln)}</p>`;
-  }
-  fl();
-  return h.replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]||'');
+    fl();h+=`<p>${inl(ln)}</p>`}
+  fl();return h.replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]||'');
 }
-function dl(name,content){
-  const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-}
-function showResult(text,files){
-  const d=document.createElement('div');d.className='res';
-  d.innerHTML=`<div class="hd">✨ Uppdrag slutfört</div><div class="md">${md(text)}</div><div class="acts"></div>`;
-  const acts=d.querySelector('.acts');
-  (files||[]).forEach(f=>{const b=document.createElement('button');b.className='file';b.textContent='⬇️ '+f.name;b.onclick=()=>dl(f.name,f.content);acts.append(b)});
-  const c=document.createElement('button');c.textContent='📋 Kopiera';c.onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
-  const m=document.createElement('button');m.textContent='📝 Spara .md';m.onclick=()=>dl('agentkaren-resultat.md',text);
-  const s=document.createElement('button');s.textContent='↗️ Dela';s.onclick=()=>navigator.share?navigator.share({text}).catch(()=>{}):navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
-  acts.append(c,m,s);feed.append(d);scrollEnd();
-}
-function userBubble(t){const d=document.createElement('div');d.className='user';d.textContent=t;feed.append(d);scrollEnd()}
+function dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
+/* ========== Ark ========== */
+let LOGOPEN=false,SHEETKIND='';
+function openSheet(html,kind){
+  SHEETKIND=kind||'';LOGOPEN=kind==='log';
+  const inn=$('#sheetIn');inn.innerHTML=html;$('#sheet').classList.add('open');
+  if(kind!=='log')$('#log').hidden=true;
+  window.OFFICE?.shift?.(.3);
+}
+function closeSheet(){$('#sheet').classList.remove('open');LOGOPEN=false;if(speechSynthesis?.speaking)speechSynthesis.cancel();window.OFFICE?.shift?.(RUN.busy?.16:.22);
+  const lg=$('#log');if(lg.parentElement!==document.body){lg.hidden=true;document.body.append(lg)}SHEETKIND=''}
+$('#sheet .bk').onclick=closeSheet;
+let sy0=null;$('#sheet .grab').addEventListener('touchstart',e=>sy0=e.touches[0].clientY,{passive:true});
+$('#sheet .grab').addEventListener('touchend',e=>{if(sy0!=null&&e.changedTouches[0].clientY-sy0>60)closeSheet();sy0=null});
+const shHead=(eb,title)=>`<div class="shd"><div style="flex:1"><div class="eyebrow">${eb}</div><h3>${title}</h3></div><button class="ib press" data-close aria-label="Stäng">${ico('x')}</button></div>`;
+function wireClose(){$('#sheetIn').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
+
+/* ========== Resultat ========== */
+let LASTSUG=[];
+function showResult(task,text,files,secs,sugs){
+  const fl=(files||[]).map((f,i)=>`<button class="press" data-f="${i}">${ico('down')} ${esc(f.name)}</button>`).join('');
+  openSheet(`${shHead('Uppdrag slutfört'+(secs?` · ${fmt(secs)}`:''),'Klart!')}
+  <div class="sbody">
+    <div class="rtask">${esc(task)}</div>
+    <div class="racts">
+      <button class="press" id="rRead">${ico('speak')}Läs upp</button>
+      <button class="press" id="rCopy">${ico('copy')}Kopiera</button>
+      <button class="press" id="rShare">${ico('share')}Dela</button>
+      <button class="press" id="rSave">${ico('down')}Spara</button>
+    </div>
+    ${fl?`<div class="files">${fl}</div>`:''}
+    <div class="md">${md(text)}</div>
+    ${(sugs&&sugs.length)?`<div class="sugs"><span class="eyebrow">Fortsätt med</span>${sugs.slice(0,3).map((s,i)=>`<button class="press" data-s="${i}">${ico('arrow')}<span>${esc(s)}</span></button>`).join('')}</div>`:''}
+    <button class="newbtn press" id="rNew">${ico('plus')} Nytt uppdrag</button>
+  </div>`,'result');
+  wireClose();
+  $('#rRead').onclick=e=>speakOut(text,e.currentTarget);
+  $('#rCopy').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
+  $('#rShare').onclick=()=>navigator.share?navigator.share({title:'Agentkåren',text:plain(text).slice(0,4000)}).catch(()=>{}):navigator.clipboard.writeText(text).then(()=>toast('Kopierat'));
+  $('#rSave').onclick=()=>dl('agentkaren-svar.md',`# ${task}\n\n${text}`);
+  $('#sheetIn').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.f];dl(f.name,f.content)});
+  $('#sheetIn').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeSheet();inp.value=sugs[+b.dataset.s];autosize();start()});
+  $('#rNew').onclick=()=>{closeSheet();newTask();inp.focus()};
+  if(U.autoRead)setTimeout(()=>speakOut(text,$('#rRead')),500);
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ========== Start / körning ========== */
+const inp=$('#inp'),sendB=$('#send'),micB=$('#mic');
+let RUN={busy:false,ctrl:null},CONV=null,CUR=null,T0=0,TIV=null;
+function setMode(m){
+  document.body.classList.toggle('home',m==='home');document.body.classList.toggle('working',m==='work');
+  $('#home').classList.toggle('hide',m!=='home');$('#mission').classList.toggle('hide',m!=='work');
+  micB.classList.toggle('stop',m==='work');micB.innerHTML=ico(m==='work'?'stop':'mic');micB.setAttribute('aria-label',m==='work'?'Stoppa':'Tala in uppdrag');
+  inp.placeholder=m==='work'?'Teamet jobbar…':(CONV?'Följ upp eller nytt uppdrag…':'Skriv eller prata…');
+  window.OFFICE?.shift?.(m==='work'?.16:.22);
+}
 async function start(){
   const task=inp.value.trim();if(!task||RUN.busy)return;
-  if(!hasKey()){inp.value='';$('#hero').style.display='none';userBubble(task);keyCard(task);return}
-  inp.value='';autosize();$('#hero').style.display='none';
-  RUN={busy:true,ctrl:new AbortController()};go.classList.add('stop');go.textContent='■';
-  userBubble(task);resetTeam();
+  if(!hasKey()){openIntro(2,task);return}
+  inp.value='';autosize();
+  RUN={busy:true,ctrl:new AbortController()};PH=0;setPhase(0);
+  const fresh=!CONV;if(fresh){CONV=[{role:'system',content:''}];FILES=[];NOTES=[];CUR={id:Date.now(),task,turns:[]};window.OFFICE?.task(task);$('#log').innerHTML=''}
+  $('#mTask').textContent=task;sayLine('chef',fresh?'Jag läser ditt uppdrag och gör en plan…':'Jag tittar på din följdfråga…');
+  setMode('work');snd('pop');T0=Date.now();clearInterval(TIV);TIV=setInterval(()=>$('#mTime').textContent=fmt((Date.now()-T0)/1000),1000);$('#mTime').textContent='0:00';
+  window.OFFICE?.reset?.();
+  const u=document.createElement('div');u.className='ev';u.style.setProperty('--c','#86a8ff');u.innerHTML=`<div class="bd"><div class="who">Du</div><div class="tx">${esc(task)}</div></div>`;$('#log').append(u);
   let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch{}
-  const fresh=!CONV;if(fresh){CONV=[{role:'system',content:''}];FILES=[];NOTES=[];CUR={id:Date.now(),task,turns:[]};window.OFFICE?.task(task)}
-  const before=FILES.length;
+  LASTSUG=[];
   try{
     const final=await runAgent('chef',fresh?task:`Uppföljning från användaren: ${task}`,0,CONV);
-    showResult(final,FILES);
-    CUR.turns.push({q:task,a:final});CUR.files=FILES;saveHist(CUR);
+    setPhase(4);snd('done');window.OFFICE?.celebrate?.();
+    const secs=(Date.now()-T0)/1000;
+    CUR.turns.push({q:task,a:final,s:LASTSUG});CUR.files=FILES;saveHist(CUR);
+    setTimeout(()=>showResult(task,final,FILES,secs,LASTSUG),700);
   }catch(e){
-    if(isAbort(e)||RUN.ctrl.signal.aborted)sys('⏹ Uppdraget stoppades.');
-    else if(!hasKey()){CONV=null;keyCard(task)}
-    else if(/kvot/i.test(e.message)&&!S.keys.groq){const ev=emit('chef','err',e.message);ev.querySelector('.who').textContent='Kvot slut';CONV=null;keyCard(task,'groq')}
-    else{const ev=emit('chef','err','Något gick fel: '+e.message);ev.querySelector('.who').textContent='Fel'}
+    if(isAbort(e)||RUN.ctrl.signal.aborted){toast('Uppdraget stoppades');sys('Uppdraget stoppades.')}
+    else showError(task,e);
   }finally{
-    try{wl?.release()}catch{}
-    RUN.busy=false;go.classList.remove('stop');go.textContent='➤';
-    Object.keys(AG).forEach(k=>{const el=document.getElementById('ag-'+k);if(el)el.classList.remove('on');if(el&&!el.classList.contains('done'))el.querySelector('span').textContent='Vilar'});
-    inp.placeholder='Följ upp eller ge nytt uppdrag…';
+    try{wl?.release()}catch{}clearInterval(TIV);
+    RUN.busy=false;setMode('home');
+    Object.keys(AG).forEach(k=>window.OFFICE?.status(k,'Vilar',0,0));
   }
 }
+function showError(task,e){
+  const quota=/kvot/i.test(e.message);
+  openSheet(`${shHead('Något gick snett','Teamet fastnade')}<div class="sbody">
+    <p class="hint">${quota?'AI-tjänsterna har nått sin gratisgräns just nu. Lägg till en till gratis nyckel så kan teamet växla mellan dem.':'Teamet kunde inte slutföra uppdraget. Prova igen – ofta räcker det.'}</p>
+    <div class="rtask">${esc(e.message)}</div>
+    <button class="btn pri press" id="eRetry">${ico('arrow')} Försök igen</button>
+    <div style="height:8px"></div>
+    <button class="btn press" id="eKeys">${ico('key')} Lägg till AI-nyckel</button></div>`,'err');
+  wireClose();
+  $('#eRetry').onclick=()=>{closeSheet();CONV=null;inp.value=task;start()};
+  $('#eKeys').onclick=()=>{closeSheet();openIntro(2)};
+}
+function stop(){if(RUN.busy){RUN.ctrl.abort();snd('pop')}}
 function newTask(){
   if(RUN.busy)RUN.ctrl.abort();
-  CONV=null;CUR=null;FILES=[];NOTES=[];feed.innerHTML='';
-  Object.keys(AG).forEach(k=>{if(AG[k].hired)delete AG[k]});renderTeam();window.OFFICE?.sync(AG);window.OFFICE?.task('');resetTeam();
-  $('#hero').style.display='';inp.placeholder='Ge teamet ett uppdrag…';
+  CONV=null;CUR=null;FILES=[];NOTES=[];$('#log').innerHTML='';
+  Object.keys(AG).forEach(k=>{if(AG[k].hired)delete AG[k]});window.OFFICE?.sync(AG);window.OFFICE?.task('');
+  setMode('home');
 }
-
-/* Historik */
-const loadHist=()=>{try{return JSON.parse(localStorage.ak_hist||'[]')}catch{return[]}};
-function saveHist(h){
-  let a=loadHist().filter(x=>x.id!==h.id);a.unshift({id:h.id,task:h.task,turns:h.turns,files:(h.files||[]).map(f=>({name:f.name,content:f.content.slice(0,200000)})),d:Date.now()});
-  a=a.slice(0,30);
-  try{localStorage.ak_hist=JSON.stringify(a)}catch{a.length=10;try{localStorage.ak_hist=JSON.stringify(a)}catch{}}
-}
-function openSheet(html){$('#pn').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open')}
-function closeSheet(){$('#sheet').classList.remove('open')}
-$('#sheet .bk').onclick=closeSheet;
-$('#bHist').onclick=()=>{
-  const a=loadHist();
-  openSheet(`<h3>Historik</h3><p class="hint">Dina senaste uppdrag sparas lokalt i webbläsaren.</p>${a.length?a.map((h,i)=>`<div class="hi" data-i="${i}"><b>${esc(h.task.slice(0,110))}</b><span>${new Date(h.d).toLocaleString('sv-SE')} · ${h.turns.length} svar${h.files?.length?' · '+h.files.length+' filer':''}</span></div>`).join('')+'<button class="prim" id="clrH" style="background:rgba(255,122,138,.2)">Rensa historik</button>':'<p class="hint">Inget här än.</p>'}`);
-  $('#pn').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{
-    const h=a[+el.dataset.i];newTask();$('#hero').style.display='none';
-    h.turns.forEach(t=>{userBubble(t.q);showResult(t.a,h.files)});closeSheet();
-  });
-  const c=$('#clrH');if(c)c.onclick=()=>{localStorage.removeItem('ak_hist');closeSheet();toast('Historik rensad')};
-};
-
-/* Inställningar */
-$('#bSet').onclick=()=>{
-  const opt=(v,l)=>`<option value="${v}"${S.provider===v?' selected':''}>${l}</option>`;
-  const key=(p,l)=>`<div class="fld"><label>${l}-nyckel</label><input type="password" id="k_${p}" value="${esc(S.keys[p])}" placeholder="Valfri" autocomplete="off"><small>Gratis nyckel: <a href="${PROV[p].link}" target="_blank" rel="noopener">${PROV[p].link.replace('https://','')}</a></small></div>`;
-  const mod=(p,l)=>`<div class="fld"><label>${l}</label><input id="m_${p}" value="${esc(S.models[p])}"></div>`;
-  openSheet(`<h3>Inställningar</h3><p class="hint">Lägg in minst en nyckel. Bäst gratis: Gemini (aistudio.google.com/apikey). Groq är också gratis och mycket snabbt. Med flera nycklar byter appen automatiskt om en tar slut på kvot. Nycklar sparas bara på din enhet.</p>
-  <div class="fld"><label>AI-leverantör</label><select id="s_prov">${opt('auto','Auto – bästa tillgängliga')}${opt('gemini','Google Gemini')}${opt('groq','Groq')}${opt('openrouter','OpenRouter')}${opt('pollinations','Pollinations')}${opt('custom','Egen OpenAI-kompatibel')}</select></div>
-  ${key('gemini','Gemini')}${key('groq','Groq')}${key('openrouter','OpenRouter')}${key('pollinations','Pollinations')}
-  <h4 class="sec">Modeller</h4><div class="row2">${mod('gemini','Gemini')}${mod('groq','Groq')}${mod('openrouter','OpenRouter')}${mod('pollinations','Pollinations')}</div>
-  <h4 class="sec">Egen leverantör</h4>
-  <div class="fld"><label>URL (chat/completions)</label><input id="s_curl" value="${esc(S.customUrl)}" placeholder="https://…/v1/chat/completions"></div>
-  <div class="row2"><div class="fld"><label>Nyckel</label><input type="password" id="k_custom" value="${esc(S.keys.custom)}"></div>${mod('custom','Modell')}</div>
-  <h4 class="sec">Reservmodell</h4>
-  <p class="hint">Tar över när en agent nekar ett uppdrag trots omtag. Du väljer själv modell via OpenRouter.</p>
-  <ol class="hint" style="padding-left:18px;margin-top:-4px"><li>Skapa konto och nyckel på <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:var(--pri)">openrouter.ai/keys</a></li><li>Klistra in nyckeln i <b>OpenRouter-nyckel</b> ovan</li><li>Tryck <b>Välj modell</b>, sök och tryck på en modell</li><li>Slå på reserven och tryck <b>Spara</b></li></ol>
-  <div class="fld"><label><input type="checkbox" id="r_on" ${S.reserve.on?'checked':''} style="width:auto;margin-right:8px;vertical-align:middle">Använd reservmodell</label></div>
-  <div class="fld"><label>Vald modell</label><input id="r_model" value="${esc(S.reserve.model)}" placeholder="Ingen vald"></div>
-  <button class="acts" id="r_pick" style="width:100%;padding:12px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);margin:0">🔎 Välj modell</button>
-  <div id="r_list"></div>
-  <h4 class="sec">Skrapning & gränser</h4>
-  <div class="fld"><label>Egen CORS-proxy (valfri)</label><input id="s_proxy" value="${esc(S.proxy)}" placeholder="https://min-proxy.workers.dev/?url={url}"><small>{url} ersätts med sidans adress. Används före de publika proxyerna.</small></div>
-  <div class="row2"><div class="fld"><label>Max steg – Chef</label><input type="number" id="s_ms" value="${S.maxSteps}" min="4" max="40"></div><div class="fld"><label>Max steg – agenter</label><input type="number" id="s_ss" value="${S.subSteps}" min="3" max="30"></div></div>
-  <button class="prim" id="s_save">Spara</button>`);
-  $('#r_pick').onclick=async()=>{
-    const box=$('#r_list');box.innerHTML='<p class="hint">Hämtar modeller…</p>';
-    let list=[];try{const r=await fetch('https://openrouter.ai/api/v1/models');list=(await r.json()).data||[]}catch{box.innerHTML='<p class="hint">Kunde inte hämta listan. Kontrollera nätet.</p>';return}
-    list=list.filter(m=>(m.architecture?.output_modalities||['text']).includes('text'));
-    const price=m=>{const i=+m.pricing?.prompt*1e6,o=+m.pricing?.completion*1e6;return !i&&!o?'<i style="color:var(--ok);font-style:normal;font-weight:700">GRATIS</i>':`$${i.toFixed(2)} / $${o.toFixed(2)} per M`};
-    box.innerHTML=`<div class="fld"><input id="r_q" placeholder="Sök modell (namn eller beskrivning)…"></div><div id="r_res" style="max-height:340px;overflow:auto"></div>`;
-    const draw=q=>{q=q.toLowerCase();const hit=list.filter(m=>!q||(m.id+' '+m.name+' '+(m.description||'')).toLowerCase().includes(q)).slice(0,60);
-      $('#r_res').innerHTML=hit.map(m=>`<div class="hi" data-id="${esc(m.id)}"><b>${esc(m.name)}</b><span>${esc(m.id)} · ${price(m)} · ${Math.round((m.context_length||0)/1000)}k kontext</span></div>`).join('')||'<p class="hint">Inga träffar.</p>';
-      $('#r_res').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{$('#r_model').value=el.dataset.id;$('#r_on').checked=true;box.innerHTML=`<p class="hint">✅ Vald: <b>${esc(el.dataset.id)}</b> – tryck Spara.</p>`})};
-    draw('');$('#r_q').oninput=e=>draw(e.target.value);$('#r_q').focus();
-  };
-  $('#s_save').onclick=()=>{
-    S.provider=$('#s_prov').value;['gemini','groq','openrouter','pollinations','custom'].forEach(p=>S.keys[p]=$('#k_'+p).value.trim());
-    ['gemini','groq','openrouter','pollinations','custom'].forEach(p=>S.models[p]=$('#m_'+p).value.trim());
-    S.customUrl=$('#s_curl').value.trim();S.proxy=$('#s_proxy').value.trim();
-    S.reserve={on:$('#r_on').checked,model:$('#r_model').value.trim()};
-    if(S.reserve.on&&!S.keys.openrouter)toast('Reserven kräver en OpenRouter-nyckel');
-    S.maxSteps=Math.max(4,+$('#s_ms').value||16);S.subSteps=Math.max(3,+$('#s_ss').value||10);
-    saveS();setProvBadge();closeSheet();toast('Sparat');
-  };
-};
-
-/* Exempel + input */
-const EX=['📰 Skrapa rubrikerna från svt.se/nyheter och sammanfatta dagens 5 viktigaste nyheter',
-  '💰 Hitta 5 realistiska sätt att tjäna pengar som indie-utvecklare med AI 2026 – med källor',
-  '🌦️ Hämta väderprognosen för Stockholm via Open-Meteo och gör en tabell med snittemp per dag',
-  '📱 Jämför Galaxy S25 och Pixel 10: specs, pris i Sverige och omdömen, i en tabell',
-  '🚀 Gör en lanseringsplan för min nya app, skriv 3 TikTok-manus och skapa en logotyp'];
-$('#chips').innerHTML=EX.map(e=>`<button class="chip">${esc(e)}</button>`).join('');
-$('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{inp.value=b.textContent.replace(/^\S+\s/,'');autosize();inp.focus()});
-function autosize(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'}
+function autosize(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,150)+'px';sendB.disabled=!inp.value.trim()}
 inp.addEventListener('input',autosize);
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();start()}});
-go.onclick=()=>RUN.busy?RUN.ctrl.abort():start();
-$('#bNew').onclick=newTask;
+sendB.onclick=start;
+micB.onclick=()=>{if(RUN.busy)return stop();listen((t,fin)=>{inp.value=t;autosize();if(fin)setTimeout(start,350)},micB)};
+$('#bStop').onclick=stop;
+$('#bLog').onclick=()=>{openSheet(`${shHead('Bakom kulisserna','Vad teamet gör')}<div class="sbody" id="logHost"></div>`,'log');wireClose();const lg=$('#log');lg.hidden=false;$('#logHost').append(lg);if(!lg.children.length)lg.innerHTML='<div class="empty">Inget har hänt än.</div>';lg.lastElementChild?.scrollIntoView({block:'end'})};
 
-/* PWA */
-if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='activated'&&navigator.serviceWorker.controller)toast('Ny version installerad – laddar om…'),setTimeout(()=>location.reload(),1200)})})}).catch(()=>{});
+/* ========== Startsida ========== */
+const TILES=[
+  {ic:'tag',t:'#7ef0c1',b:'Hitta bästa priset',s:'Jämför butiker och annonser',p:'Hitta bästa priset på '},
+  {ic:'q',t:'#86a8ff',b:'Svara på en fråga',s:'Fakta, förklaringar, råd',p:''},
+  {ic:'pen',t:'#ffb86b',b:'Skriv åt mig',s:'Mejl, brev, inlägg, CV',p:'Skriv ett '},
+  {ic:'cal',t:'#c49bff',b:'Planera något',s:'Resa, kalas, vecka, träning',p:'Gör en plan för '},
+  {ic:'news',t:'#ff8fb1',b:'Senaste nytt',s:'Sammanfatta det viktigaste',p:'Sammanfatta dagens viktigaste nyheter om '},
+  {ic:'calc',t:'#5ee7ff',b:'Räkna & jämför',s:'Lån, el, budget, statistik',p:'Räkna ut '},
+];
+function renderHome(){
+  const h=new Date().getHours();$('#greet').textContent=(h<5?'God natt':h<10?'God morgon':h<17?'God dag':'God kväll')+(MEM.find(m=>/^Heter /i.test(m))?', '+MEM.find(m=>/^Heter /i.test(m)).replace(/^Heter /i,''):'');
+  $('#tiles').innerHTML=TILES.map((x,i)=>`<button class="tile press" style="--t:${x.t};animation-delay:${i*45}ms" data-i="${i}"><div class="ic">${ico(x.ic)}</div><b>${x.b}</b><span>${x.s}</span></button>`).join('');
+  $('#tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const x=TILES[+b.dataset.i];inp.value=x.p;autosize();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);snd('pop')});
+  const hs=loadHist();$('#recent').innerHTML=hs.length?`<span>Senast: ${esc(hs[0].task.slice(0,38))}${hs[0].task.length>38?'…':''}</span><button id="rcOpen">Visa</button>`:'';
+  if(hs.length)$('#rcOpen').onclick=()=>{const h0=hs[0],t=h0.turns[h0.turns.length-1];showResult(h0.task,t.a,h0.files,0,t.s)};
 }
-renderTeam();setProvBadge();
+
+/* ========== Historik ========== */
+const loadHist=()=>{try{return JSON.parse(localStorage.ak_hist||'[]')}catch{return[]}};
+function saveHist(h){let a=loadHist().filter(x=>x.id!==h.id);a.unshift({id:h.id,task:h.task,turns:h.turns,files:(h.files||[]).map(f=>({name:f.name,content:f.content.slice(0,200000)})),d:Date.now()});a=a.slice(0,30);
+  try{localStorage.ak_hist=JSON.stringify(a)}catch{a.length=10;try{localStorage.ak_hist=JSON.stringify(a)}catch{}}renderHome()}
+$('#bHist').innerHTML=ico('clock');
+$('#bHist').onclick=()=>{
+  const a=loadHist();
+  openSheet(`${shHead('Sparas bara på den här enheten','Tidigare uppdrag')}<div class="sbody">${a.length?a.map((h,i)=>`<div class="hi press" data-i="${i}"><b>${esc(h.task.slice(0,110))}</b><span class="num">${new Date(h.d).toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'})} · ${h.turns.length} svar${h.files?.length?' · '+h.files.length+' filer':''}</span></div>`).join('')+`<button class="btn press" id="clrH" style="margin-top:12px;color:var(--err)">${ico('trash')} Rensa historiken</button>`:'<div class="empty">Inga uppdrag ännu. Ge teamet ditt första!</div>'}</div>`,'hist');
+  wireClose();
+  $('#sheetIn').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{const h=a[+el.dataset.i],t=h.turns[h.turns.length-1];showResult(h.task,t.a,h.files,0,t.s)});
+  const c=$('#clrH');if(c)c.onclick=()=>{localStorage.removeItem('ak_hist');closeSheet();renderHome();toast('Historiken rensad')};
+};
+
+/* ========== Inställningar ========== */
+const hasKey=()=>['gemini','groq','openrouter','pollinations'].some(p=>S.keys[p])||(S.keys.custom&&S.customUrl);
+function setKeyAuto(v){v=v.trim();if(/^gsk_/.test(v))S.keys.groq=v;else if(/^sk-or-/.test(v))S.keys.openrouter=v;else if(/^(sk_|pk_)/.test(v))S.keys.pollinations=v;else S.keys.gemini=v;saveS();setProvBadge()}
+const swRow=(id,t,s,on)=>`<div class="row"><div class="tx"><b>${t}</b><span>${s}</span></div><label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><i></i></label></div>`;
+$('#bSet').innerHTML=ico('gear');
+$('#bSet').onclick=openSettings;
+function openSettings(){
+  const key=(p,l,ph)=>`<div class="fld"><label>${l}</label><input type="password" id="k_${p}" value="${esc(S.keys[p])}" placeholder="${ph}" autocomplete="off">${PROV[p].link?`<small>Gratis nyckel: <a href="${PROV[p].link}" target="_blank" rel="noopener">${PROV[p].link.replace('https://','')}</a></small>`:''}</div>`;
+  const opt=(v,l)=>`<option value="${v}"${S.provider===v?' selected':''}>${l}</option>`;
+  const mod=(p,l)=>`<div class="fld"><label>${l}</label><input id="m_${p}" value="${esc(S.models[p])}"></div>`;
+  openSheet(`${shHead('Anpassa','Inställningar')}<div class="sbody">
+  <div class="grp">Visning</div>
+  <div class="card">
+    ${swRow('u_simple','Enkelt läge','Större text, lugnare och enklare svar',U.simple)}
+    <div class="row"><div class="tx"><b>Textstorlek</b><span>Gäller hela appen</span></div><div class="seg" id="u_fs">${[[1,'A'],[1.15,'A+'],[1.3,'A++']].map(([v,l])=>`<button class="press ${U.fs==v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div></div>
+    ${swRow('u_sound','Ljud','Tangentklick och pling när teamet är klart',U.sound)}
+    ${swRow('u_read','Läs upp svaret automatiskt','Svaret läses upp högt när det är klart',U.autoRead)}
+  </div>
+  <div class="grp">Det teamet vet om dig</div>
+  <p class="hint">Teamet använder detta för att ge bättre svar, t.ex. var du bor. Lägg till eller ta bort.</p>
+  <div class="card" id="memList">${MEM.length?MEM.map((m,i)=>`<div class="mem"><span>${esc(m)}</span><button class="press" data-m="${i}" aria-label="Ta bort">${ico('trash')}</button></div>`).join(''):'<div class="mem"><span style="color:var(--mut)">Inget sparat ännu.</span></div>'}</div>
+  <div class="fld" style="display:flex;gap:8px"><input id="memNew" placeholder="T.ex. Bor i Luleå"><button class="ib press" id="memAdd" style="flex:0 0 auto">${ico('plus')}</button></div>
+  <div class="grp">AI-nycklar</div>
+  <p class="hint">Minst en behövs. Groq och Gemini är gratis. Med flera nycklar växlar appen själv när en når sin gräns. Nycklarna sparas bara på den här enheten.</p>
+  ${key('groq','Groq-nyckel','gsk_…')}${key('gemini','Gemini-nyckel','AIza… / AQ.…')}${key('openrouter','OpenRouter-nyckel','sk-or-…')}
+  <div class="grp">Reservmodell</div>
+  <p class="hint">Tar över om en agent nekar ett uppdrag trots nya försök. Kräver OpenRouter-nyckel. Du väljer modell själv.</p>
+  <div class="card">${swRow('r_on','Använd reservmodell',esc(S.reserve.model||'Ingen modell vald'),S.reserve.on)}</div>
+  <div class="fld"><input id="r_model" value="${esc(S.reserve.model)}" placeholder="Modell-id, t.ex. vendor/modell"></div>
+  <button class="btn press" id="r_pick">${ico('globe')} Välj modell från listan</button><div id="r_list"></div>
+  <details class="adv"><summary>Avancerat</summary>
+    <div class="fld"><label>AI-leverantör</label><select id="s_prov">${opt('auto','Auto – bästa tillgängliga')}${opt('groq','Groq')}${opt('gemini','Gemini')}${opt('openrouter','OpenRouter')}${opt('pollinations','Pollinations')}${opt('custom','Egen OpenAI-kompatibel')}</select></div>
+    ${key('pollinations','Pollinations-nyckel','sk_…')}
+    <div class="r2">${mod('groq','Groq-modell')}${mod('gemini','Gemini-modell')}${mod('openrouter','OpenRouter-modell')}${mod('custom','Egen modell')}</div>
+    <div class="fld"><label>Egen leverantör – URL (chat/completions)</label><input id="s_curl" value="${esc(S.customUrl)}" placeholder="https://…/v1/chat/completions"></div>
+    ${key('custom','Egen nyckel','Valfri')}
+    <div class="fld"><label>Egen CORS-proxy</label><input id="s_proxy" value="${esc(S.proxy)}" placeholder="https://min-proxy.workers.dev/?url={url}"><small>{url} ersätts med sidans adress.</small></div>
+    <div class="r2"><div class="fld"><label>Max steg – Chef</label><input type="number" id="s_ms" value="${S.maxSteps}" min="4" max="40"></div><div class="fld"><label>Max steg – agenter</label><input type="number" id="s_ss" value="${S.subSteps}" min="3" max="30"></div></div>
+    <button class="btn press" id="s_intro">${ico('spark')} Visa introduktionen igen</button>
+  </details>
+  <div style="height:10px"></div><button class="btn pri press" id="s_save">${ico('check')} Spara</button></div>`,'set');
+  wireClose();
+  $('#u_fs').querySelectorAll('button').forEach(b=>b.onclick=()=>{U.fs=+b.dataset.v;applyU();$('#u_fs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#u_simple').onchange=e=>{U.simple=e.target.checked;if(U.simple&&U.fs<1.15){U.fs=1.15;}applyU();$('#u_fs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v===U.fs))};
+  const drawMem=()=>{$('#memList').innerHTML=MEM.length?MEM.map((m,i)=>`<div class="mem"><span>${esc(m)}</span><button class="press" data-m="${i}">${ico('trash')}</button></div>`).join(''):'<div class="mem"><span style="color:var(--mut)">Inget sparat ännu.</span></div>';$('#memList').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MEM.splice(+b.dataset.m,1);saveMem();drawMem()})};
+  drawMem();
+  $('#memAdd').onclick=()=>{const v=$('#memNew').value.trim();if(v){MEM.push(v);saveMem();$('#memNew').value='';drawMem()}};
+  $('#s_intro').onclick=()=>{closeSheet();openIntro(0)};
+  $('#r_pick').onclick=async()=>{
+    const box=$('#r_list');box.innerHTML='<p class="hint">Hämtar modeller…</p>';
+    let list=[];try{const r=await fetch('https://openrouter.ai/api/v1/models');list=(await r.json()).data||[]}catch{box.innerHTML='<p class="hint">Kunde inte hämta listan.</p>';return}
+    list=list.filter(m=>(m.architecture?.output_modalities||['text']).includes('text'));
+    const price=m=>{const i=+m.pricing?.prompt*1e6,o=+m.pricing?.completion*1e6;return !i&&!o?'GRATIS':`$${i.toFixed(2)} / $${o.toFixed(2)} per M`};
+    box.innerHTML=`<div class="fld"><input id="r_q" placeholder="Sök modell…"></div><div id="r_res" style="max-height:340px;overflow:auto"></div>`;
+    const draw=q=>{q=q.toLowerCase();const hit=list.filter(m=>!q||(m.id+' '+m.name+' '+(m.description||'')).toLowerCase().includes(q)).slice(0,60);
+      $('#r_res').innerHTML=hit.map(m=>`<div class="hi" data-id="${esc(m.id)}"><b>${esc(m.name)}</b><span>${esc(m.id)} · ${price(m)} · ${Math.round((m.context_length||0)/1000)}k</span></div>`).join('')||'<p class="hint">Inga träffar.</p>';
+      $('#r_res').querySelectorAll('.hi').forEach(el=>el.onclick=()=>{$('#r_model').value=el.dataset.id;$('#r_on').checked=true;box.innerHTML=`<p class="hint">Vald: <b>${esc(el.dataset.id)}</b> – tryck Spara.</p>`})};
+    draw('');$('#r_q').oninput=e=>draw(e.target.value);
+  };
+  $('#s_save').onclick=()=>{
+    U.sound=$('#u_sound').checked;U.autoRead=$('#u_read').checked;U.simple=$('#u_simple').checked;saveU();applyU();
+    ['gemini','groq','openrouter','pollinations','custom'].forEach(p=>S.keys[p]=$('#k_'+p).value.trim());
+    ['gemini','groq','openrouter','custom'].forEach(p=>S.models[p]=$('#m_'+p).value.trim()||DEF.models[p]);
+    S.provider=$('#s_prov').value;S.customUrl=$('#s_curl').value.trim();S.proxy=$('#s_proxy').value.trim();
+    S.maxSteps=Math.max(4,+$('#s_ms').value||20);S.subSteps=Math.max(3,+$('#s_ss').value||12);
+    S.reserve={on:$('#r_on').checked,model:$('#r_model').value.trim()};
+    saveS();setProvBadge();closeSheet();toast('Sparat');
+    if(S.reserve.on&&!S.keys.openrouter)toast('Reserven kräver en OpenRouter-nyckel');
+  };
+}
+
+/* ========== Introduktion ========== */
+let INTRO_TASK=null;
+function openIntro(step=0,task){
+  INTRO_TASK=task||INTRO_TASK;
+  let w=$('#intro');if(!w){w=document.createElement('div');w.id='intro';document.body.append(w)}
+  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
+  const steps=[
+    ()=>`<div class="istep"><div class="eyebrow">Välkommen till Agentkåren</div><h2>Ett helt <em>AI-team</em> som jobbar åt dig.</h2>
+      <p class="lead">Säg vad du behöver. Teamet söker på nätet, jämför, räknar och skriver – och visar svaret enkelt.</p>
+      <div class="feat"><div class="ic">${ico('mic')}</div><div><b>Prata eller skriv</b><span>Tryck på mikrofonen och säg vad du vill.</span></div></div>
+      <div class="feat"><div class="ic">${ico('team')}</div><div><b>Se dem jobba</b><span>Följ teamet i kontoret, steg för steg.</span></div></div>
+      <div class="feat"><div class="ic">${ico('check')}</div><div><b>Få ett tydligt svar</b><span>Kort sammanfattning först. Läs upp, kopiera eller dela.</span></div></div>
+      <button class="btn pri press" data-next>Kom igång ${ico('arrow')}</button>${dots}</div>`,
+    ()=>`<div class="istep"><div class="eyebrow">Steg 1 av 3</div><h2>Hur vill du <em>ha det</em>?</h2>
+      <div class="choose"><button class="press ${U.simple?'on':''}" data-simple="1"><div class="feat" style="margin:0"><div class="ic">${ico('eye')}</div></div><div><b>Enkelt</b><span>Stor text, lugnt och raka svar. Bra för alla.</span></div></button>
+      <button class="press ${!U.simple?'on':''}" data-simple="0"><div class="feat" style="margin:0"><div class="ic">${ico('spark')}</div></div><div><b>Avancerat</b><span>Se agenternas tankar och fler detaljer.</span></div></button></div>
+      <div class="row" style="border:0"><div class="tx"><b>Textstorlek</b><span>Kan ändras senare</span></div><div class="seg" id="iFs">${[[1,'A'],[1.15,'A+'],[1.3,'A++']].map(([v,l])=>`<button class="press ${U.fs==v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div></div>
+      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>Fortsätt</button></div>${dots}</div>`,
+    ()=>`<div class="istep"><div class="eyebrow">Steg 2 av 3</div><h2>Ge teamet en <em>gratis</em> AI-nyckel</h2>
+      <p class="lead">Teamet behöver en nyckel för att kunna tänka. Den är gratis och tar en minut. Tryck på en knapp, skapa nyckeln, kopiera och klistra in här.</p>
+      <a class="keybtn press" href="https://console.groq.com/keys" target="_blank" rel="noopener"><div class="feat" style="margin:0"><div class="ic">${ico('key')}</div></div><div><b>Hämta Groq-nyckel</b><span>Snabbast. Tryck "Create API Key".</span></div><span class="tg">GRATIS</span></a>
+      <a class="keybtn press" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><div class="feat" style="margin:0"><div class="ic">${ico('key')}</div></div><div><b>Hämta Gemini-nyckel</b><span>Logga in med Google. Tryck "Create API key".</span></div><span class="tg">GRATIS</span></a>
+      <div class="fld" style="display:flex;gap:8px"><input id="iKey" type="password" placeholder="Klistra in nyckeln här" autocomplete="off"><button class="ib press" id="iPaste" style="flex:0 0 auto" aria-label="Klistra in">${ico('paste')}</button></div>
+      <p class="hint" id="iHas">${hasKey()?'Du har redan '+provAuto().map(p=>PROV[p].name).join(' och ')+'. Lägg gärna till en till som reserv.':''}</p>
+      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>${hasKey()?'Fortsätt':'Spara nyckel'}</button></div>${dots}</div>`,
+    ()=>`<div class="istep"><div class="eyebrow">Steg 3 av 3 · valfritt</div><h2>Berätta lite <em>om dig</em></h2>
+      <p class="lead">Då kan teamet anpassa svaren, t.ex. visa butiker nära dig.</p>
+      <div class="fld"><label>Vad heter du?</label><input id="iName" placeholder="Förnamn" value="${esc((MEM.find(m=>/^Heter /i.test(m))||'').replace(/^Heter /i,''))}"></div>
+      <div class="fld"><label>Var bor du?</label><input id="iCity" placeholder="T.ex. Luleå" value="${esc((MEM.find(m=>/^Bor i /i.test(m))||'').replace(/^Bor i /i,''))}"></div>
+      <div class="irow"><button class="btn press" data-back>Tillbaka</button><button class="btn pri press" data-next>${INTRO_TASK?'Starta uppdraget':'Klart'}</button></div>${dots}</div>`,
+  ];
+  w.innerHTML=steps[step]();
+  const go=n=>openIntro(n);
+  w.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(step-1));
+  w.querySelectorAll('[data-simple]').forEach(b=>b.onclick=()=>{U.simple=b.dataset.simple==='1';if(U.simple&&U.fs<1.15)U.fs=1.15;if(!U.simple)U.fs=1;saveU();applyU();go(1)});
+  w.querySelectorAll('#iFs button').forEach(b=>b.onclick=()=>{U.fs=+b.dataset.v;saveU();applyU();go(1)});
+  const pb=w.querySelector('#iPaste');if(pb)pb.onclick=async()=>{try{w.querySelector('#iKey').value=(await navigator.clipboard.readText()).trim()}catch{toast('Håll inne i rutan och välj Klistra in')}};
+  w.querySelector('[data-next]').onclick=()=>{
+    if(step===2){const v=w.querySelector('#iKey').value.trim();if(v){if(v.length<20)return toast('Nyckeln ser för kort ut');setKeyAuto(v);toast('Nyckeln sparad')}else if(!hasKey())return toast('Klistra in en nyckel först')}
+    if(step===3){const n=w.querySelector('#iName').value.trim(),c=w.querySelector('#iCity').value.trim();
+      MEM=MEM.filter(m=>!/^(Heter|Bor i) /i.test(m));if(n)MEM.unshift('Heter '+n);if(c)MEM.unshift('Bor i '+c);saveMem();
+      U.introDone=true;saveU();w.remove();renderHome();
+      if(INTRO_TASK){inp.value=INTRO_TASK;INTRO_TASK=null;autosize();start()}return}
+    go(step+1);
+  };
+}
+
+/* ========== Start ========== */
+$('#bLog').innerHTML=ico('list')+' Detaljer';$('#bStop').innerHTML=ico('stop')+' Stoppa';
+sendB.innerHTML=ico('send');setMode('home');renderHome();setProvBadge();
+window.AG=AG;
+setTimeout(()=>{$('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),700);if(!U.introDone)openIntro(0)},window.OFFICE?300:1400);
+window.addEventListener('office-ready',()=>{$('#boot')&&($('#boot').style.opacity=0)});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='activated'&&navigator.serviceWorker.controller&&!RUN.busy){toast('Ny version – laddar om…');setTimeout(()=>location.reload(),1200)}})})}).catch(()=>{});
+}
+
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-try{init()}catch(e){console.error(e);document.body.classList.remove('has3d')}
+try{init()}catch(e){console.error(e);document.body.classList.add('nogl')}
 
 function init(){
 const PI=Math.PI,V3=THREE.Vector3;
@@ -808,8 +1199,9 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x141726);
 scene.fog=new THREE.Fog(0x141726,10,26);
 const cam=new THREE.PerspectiveCamera(55,1,.05,60);
-const RENDER_H=250; // låg intern upplösning = PS2-känsla
-function resize(){const w=wrap.clientWidth||320,h=wrap.clientHeight||220,s=Math.min(1,RENDER_H/h);R.setSize(Math.max(64,Math.round(w*s)),Math.max(48,Math.round(h*s)),false);cam.aspect=w/h;cam.fov=Math.min(82,Math.max(50,2*Math.atan(Math.tan(38*Math.PI/180)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix()}
+const RENDER_H=300; // låg intern upplösning = PS2-känsla
+let SHIFT=.22,SHIFTc=.22;
+function resize(){const w=wrap.clientWidth||320,h=wrap.clientHeight||220,s=Math.min(1,RENDER_H/h);R.setSize(Math.max(64,Math.round(w*s)),Math.max(48,Math.round(h*s)),false);cam.aspect=w/h;cam.setViewOffset(w,h,0,Math.round(h*SHIFTc),w,h);cam.fov=Math.min(82,Math.max(50,2*Math.atan(Math.tan(38*Math.PI/180)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(wrap);resize();
 
 /* ---------- Texturer (handritade på canvas, låg upplösning) ---------- */
@@ -946,7 +1338,7 @@ function addAgent(id,a,walkIn){
   const dk=makeDesk(!!sl.chef);dk.d.position.set(sl.x,0,sl.z);dk.d.rotation.y=sl.ry;scene.add(dk.d);
   const p=makePerson(a,idx,!!sl.chef);scene.add(p.root);
   const seat=seatOf(sl);
-  const tag=document.createElement('div');tag.className='tag';tag.style.setProperty('--c',a.c);tag.innerHTML=`<b>${a.emoji} ${esc3(a.name)}</b><span>Vilar</span>`;
+  const tag=document.createElement('div');tag.className='tag';tag.style.setProperty('--c',a.c);tag.innerHTML=`<b>${esc3(a.name)}</b><span>Vilar</span>`;
   tag.onclick=()=>{focusId=id;userUntil=performance.now()+12000};wrap.append(tag);
   const A={id,a,...p,desk:dk.d,sc:dk.sc,st:dk.st,g:dk.sc.getContext('2d'),slot:sl,seat,state:'idle',txt:'Vilar',log:[],seed:Math.random()*10,tag,cheer:0,path:null,lastDraw:0,born:tNow};
   if(walkIn){A.state0='idle';A.path=[new V3(-6.9,0,5.6),new V3(-5.8,0,5.3),new V3(seat.x,0,5.3),new V3(seat.x,0,seat.z)];A.root.position.copy(A.path[0]);dk.d.scale.setScalar(.01);A.grow=0}
@@ -995,9 +1387,9 @@ let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);userYaw=Math.max(-1.2,Math.min(1.2,userYaw-dx*.006));userPitch=Math.max(-.2,Math.min(.35,userPitch+dy*.004));drag.x=e.clientX;drag.y=e.clientY;userUntil=performance.now()+8000});
 cv.addEventListener('pointerup',()=>{drag=null});
-let lastTap=0;cv.addEventListener('click',()=>{const n=performance.now();if(n-lastTap<320)toggleBig();lastTap=n});
+
 function toggleBig(){big=!big;wrap.classList.toggle('big',big)}
-document.getElementById('bBig').onclick=toggleBig;
+
 
 /* ---------- Animation ---------- */
 const clock=new THREE.Clock();const tmp=new V3();let clockT=0;
@@ -1044,6 +1436,7 @@ function loop(){
   for(let i=planes.length-1;i>=0;i--){const p=planes[i];p.t+=dt/1.3;const k=Math.min(1,p.t);const pos=new V3().lerpVectors(p.a,p.b,k);pos.y+=Math.sin(k*PI)*1.1;p.m.lookAt(pos);p.m.position.copy(pos);p.m.rotation.z=Math.sin(t*12)*.3;if(k>=1){scene.remove(p.m);planes.splice(i,1)}}
   flickM.color.setScalar(Math.random()<.03?.45:1);
   clockT+=dt;if(clockT>1){clockT=0;drawClock()}
+  if(Math.abs(SHIFTc-SHIFT)>.002){SHIFTc+=(SHIFT-SHIFTc)*Math.min(1,dt*3);const w0=wrap.clientWidth,h0=wrap.clientHeight;cam.setViewOffset(w0,h0,0,Math.round(h0*SHIFTc),w0,h0)}
   const G=camGoal(),k=1-Math.exp(-dt*2.5);
   cur.t.lerp(G.t,k);cur.yaw=angLerp(cur.yaw,G.yaw+userYaw*(performance.now()<userUntil?1:0),k);cur.pitch=lerp(cur.pitch,G.pitch+(performance.now()<userUntil?userPitch:0),k);cur.dist=lerp(cur.dist,G.dist,k);
   if(performance.now()>userUntil){userYaw*=.98;userPitch*=.98}
@@ -1054,14 +1447,18 @@ function loop(){
   const w=wrap.clientWidth,h=wrap.clientHeight;
   for(const id in agents){const A=agents[id];A.head.getWorldPosition(tmp);tmp.y+=.45;tmp.project(cam);
     if(tmp.z>1||Math.abs(tmp.x)>1.2||Math.abs(tmp.y)>1.2){A.tag.style.display='none';continue}
-    A.tag.style.display='';A.tag.style.transform=`translate(${(tmp.x*.5+.5)*w}px,${(-tmp.y*.5+.5)*h}px) translate(-50%,-100%)`;A.tag.style.zIndex=Math.round((1-tmp.z)*1000)}
+    A.tag.style.display='';const tw=A.tag.offsetWidth||120,th=A.tag.offsetHeight||40;let px=(tmp.x*.5+.5)*w,py=(-tmp.y*.5+.5)*h;px=Math.max(tw/2+8,Math.min(w-tw/2-8,px));py=Math.max(th+70,py);A.tag.style.transform=`translate(${px}px,${py}px) translate(-50%,-100%)`;A.tag.style.zIndex=Math.round((1-tmp.z)*1000)}
 }
 loop();
 
 /* ---------- API mot appen ---------- */
 window.OFFICE={
+  say(id,text){const A=agents[id];if(!A)return;A.sayUntil=performance.now()+7000;A.tag.querySelector('span').textContent=text;A.log.push('» '+text);if(A.log.length>40)A.log.shift()},
+  shift(v){SHIFT=v},
+  reset(){for(const id in agents){const A=agents[id];A.log=[];A.state='idle';A.cheer=0}},
+  celebrate(){for(const id in agents)agents[id].cheer=tNow+2.2;focusId='chef';userUntil=performance.now()+2500},
   sync(AG){for(const id in AG)if(!agents[id])addAgent(id,AG[id],!!AG[id].hired);for(const id in agents)if(!AG[id])removeAgent(id)},
-  status(id,txt,on,done){const A=agents[id];if(!A)return;A.txt=txt;A.tag.querySelector('span').textContent=txt;A.tag.classList.toggle('on',!!on);A.tag.classList.toggle('done',!!done);
+  status(id,txt,on,done){const A=agents[id];if(!A)return;A.txt=txt;if(!(on&&performance.now()<(A.sayUntil||0)))A.tag.querySelector('span').textContent=txt;A.tag.classList.toggle('on',!!on);A.tag.classList.toggle('done',!!done);
     const prev=A.state;A.state=on?(/^Tänker/.test(txt)?'think':'work'):done?'done':'idle';if(done&&prev!=='done')A.cheer=tNow+1.8;if(!on&&!done)A.log=[]},
   log(id,line){const A=agents[id];if(!A)return;A.log.push(String(line).replace(/<[^>]+>/g,'').replace(/\s+/g,' '));if(A.log.length>40)A.log.shift()},
   handoff,
@@ -1071,6 +1468,7 @@ window.OFFICE={
 if(window.AG)window.OFFICE.sync(window.AG);
 }
 </script>
+
 
 </body>
 </html>
