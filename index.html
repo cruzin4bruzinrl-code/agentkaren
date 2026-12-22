@@ -504,7 +504,7 @@ async function callProvider(p,messages){
       const gc={temperature:.4,maxOutputTokens:4096};if(!GEM.nojson)gc.responseMimeType='application/json';if(GEM.think===0)gc.thinkingConfig={thinkingLevel:'low'};else if(GEM.think===1)gc.thinkingConfig={thinkingBudget:0};
       payload={systemInstruction:{parts:[{text:sysTxt}]},contents,generationConfig:gc};
     }
-    let r;try{r=await tfetch(url,{method:'POST',headers:hdr,body:JSON.stringify(payload)},50000)}
+    let r;try{r=await tfetch(url,{method:'POST',headers:hdr,body:JSON.stringify(payload)},(p==='gemini'&&!/lite/.test(S.models.gemini||''))?25000:50000)}
     catch(e){if(isAbort(e))throw e;
       if(e.name==='AbortError'&&p==='gemini'&&!TRIED.has('gem-slow'+S.models.gemini)){TRIED.add('gem-slow'+S.models.gemini);const lite=await pickModel('gemini',true);if(lite&&lite!==S.models.gemini){sys(`Gemini svarade för långsamt – byter till snabbare ${lite}`);S.models.gemini=lite;saveS();continue}}
       if(a<3){sys(`${P.name}: ${e.name==='AbortError'?'svarade inte i tid':'nätverksfel'} – försöker igen…`);await sleep(2500*(a+1));continue}throw e}
@@ -1074,7 +1074,7 @@ function md(src){
 function _old_dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 
-const APPV='2.6';
+const APPV='2.7';
 
 /* ========== Telefonbrygga (Android-appen) ========== */
 const HASPHONE=!!window.Phone;
