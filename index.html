@@ -312,6 +312,7 @@ body.px .leak{background:radial-gradient(circle,rgba(120,150,255,.12),transparen
 .dtime{font-size:.72rem;opacity:.7}
 .dtext{min-height:3.2em;max-height:34vh;overflow-y:auto;line-height:1.45;cursor:pointer;margin-top:.4rem;white-space:pre-wrap}
 .dtext .more{display:inline-block;margin-left:.3rem;animation:blink 1s infinite}
+.dnote{font:600 .78rem Manrope;opacity:0;max-height:0;overflow:hidden;transition:.4s;margin-top:.2rem}.dnote.on{opacity:.75;max-height:4em}
 .dwait{display:none;gap:5px;margin-top:.5rem}.dwait.on{display:flex}
 .dwait i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;animation:blink 1s infinite}.dwait i:nth-child(2){animation-delay:.2s}.dwait i:nth-child(3){animation-delay:.4s}
 .dchoices{display:grid;gap:8px;margin-top:.8rem}
@@ -414,7 +415,7 @@ body.px .leak{background:radial-gradient(circle,rgba(120,150,255,.12),transparen
   <div class="dname" id="dName">Chef</div>
   <div class="dtop"><div class="dsteps" id="dSteps"></div><span class="dtime num" id="dTime"></span></div>
   <div class="dtext" id="dText"></div>
-  <div class="dwait" id="dWait"><i></i><i></i><i></i></div>
+  <div class="dwait" id="dWait"><i></i><i></i><i></i></div><div class="dnote" id="dNote"></div>
   <div class="dchoices" id="dCh"></div>
   <div class="drow" id="dRow"><textarea id="inp" rows="1" placeholder="Skriv här…"></textarea><button class="dmic press" id="mic" aria-label="Prata"></button><button class="dgo press" id="send" aria-label="Skicka"></button></div>
   <div class="dbar" id="dBar"><button class="press" id="bLog"></button><button class="press st" id="bStop"></button></div>
@@ -993,7 +994,7 @@ function emit(id,type,text,_,html){
   if(type==='think'&&id==='chef'&&PH===0)sayLine('chef',clean(text).slice(0,140));
   return d;
 }
-function sys(t){const d=document.createElement('div');d.className='ev sys';d.innerHTML=`<div class="bd">${esc(t)}</div>`;logEl().append(d)}
+function sys(t){note(t);const d=document.createElement('div');d.className='ev sys';d.innerHTML=`<div class="bd">${esc(t)}</div>`;logEl().append(d)}
 function detail(ev,s){const det=document.createElement('details');det.innerHTML=`<summary>Visa resultat (${s.length} tecken)</summary><pre>${esc(trunc(s,8000))}</pre>`;ev.querySelector('.bd').append(det)}
 let WAITT0=0,WAITIV=null;
 function _old_waitStart(){
@@ -1132,8 +1133,9 @@ let CURIN=null,CURASK=false;
 /* ========== Motorns UI-krokar (överskrivna för dialogen) ========== */
 function setPhase(n){PH=Math.max(PH,Math.min(4,n));$('#dSteps').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<PH?'on':i===PH?'cur':''}"></i>`).join('');$('#dSteps').title=STEPL[PH]}
 function sayLine(id,text){DLG.say(id,text)}
-let WAITN=0;
-function waitStart(){if(WAITN++===0)$('#dWait').classList.add('on');return()=>{if(--WAITN<=0){WAITN=0;$('#dWait').classList.remove('on')}}}
+let WAITN=0,WAITT=null,WAITSLOW=null;
+function waitStart(){if(WAITN++===0){$('#dWait').classList.add('on');clearTimeout(WAITSLOW);WAITSLOW=setTimeout(()=>note('AI-tjänsten svarar långsamt just nu… teamet väntar.'),20000)}return()=>{if(--WAITN<=0){WAITN=0;clearTimeout(WAITSLOW);$('#dWait').classList.remove('on')}}}
+function note(t){const n=$('#dNote');if(!n)return;n.textContent=t;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),9000)}
 function askUser({question,options}){
   return new Promise((resolve,reject)=>{
     snd('ask');CURASK=true;window.OFFICE?.status('chef','Väntar på ditt svar',1);
@@ -1197,12 +1199,45 @@ function afterResult(task,text,files,secs,sugs){
   DLG.show({who:'chef',text:'Något mer? Du kan också skriva en följdfråga.',choices:c,input:{placeholder:'Följdfråga eller nytt uppdrag…',onSubmit:v=>{inp.value=v;start()}}});
 }
 
+/* ========== Snabbkommandon (direkt på telefonen, utan AI) ========== */
+const NUMW={en:1,ett:1,två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,elva:11,tolv:12,femton:15,tjugo:20,trettio:30,fyrtio:40,femtio:50,sextio:60,nittio:90};
+const num=s=>{s=String(s||'').toLowerCase().replace(',','.');return /^\d+(\.\d+)?$/.test(s)?+s:(NUMW[s]??NaN)};
+const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h&&`${h} timm${h>1?'ar':'e'}`,m&&`${m} minut${m>1?'er':''}`,x&&`${x} sekund${x>1?'er':''}`].filter(Boolean).join(' och ')};
+function quickCmd(t){
+  const s=t.toLowerCase().replace(/[!?]/g,' ').replace(/\s+/g,' ').trim(),N='(\\d+(?:[.,]\\d+)?|'+Object.keys(NUMW).join('|')+')';
+  let m;
+  if(/timer|nedräkning|äggklocka/.test(s)){
+    let sec=0;const re=new RegExp(N+'\\s*(timm\\w*|timme\\b|tim\\b|h\\b|min\\w*|sek\\w*|s\\b)','g');while((m=re.exec(s))){const v=num(m[1]);if(!isNaN(v))sec+=v*(/^(timm|tim|h)/.test(m[2])?3600:/^min/.test(m[2])?60:1)}
+    if(/halvtimme/.test(s))sec+=1800;if(/kvart/.test(s))sec+=900;
+    if(sec>0)return{action:'timer',seconds:Math.round(sec),label:'Agentkåren',say:`Klart! Timern går på ${dur(Math.round(sec))}.`};
+  }
+  if(/(larm|väck mig|alarm)/.test(s)&&(m=s.match(/(?:kl(?:ockan)?\.?\s*)?(\d{1,2})(?:[:.](\d{2}))?/))){const h=+m[1],mi=+(m[2]||0);if(h<24&&mi<60)return{action:'alarm',hour:h,minute:mi,label:'Agentkåren',say:`Klart! Larmet är ställt på ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}.`}}
+  if(/ficklamp|lampan på|lampa/.test(s)&&/(tänd|på|släck|av|stäng)/.test(s)){const on=!/(släck|\bav\b|stäng)/.test(s);return{action:'flashlight',on,say:on?'Ficklampan är tänd.':'Ficklampan är släckt.'}}
+  if((m=s.match(/volym(?:en)?\s*(?:på|till)?\s*(\d{1,3})/)))return{action:'volume',level:+m[1],say:`Volymen är ${m[1]} %.`};
+  if(/^(pausa|stoppa) (musiken|låten)|^pausa$/.test(s))return{action:'media',cmd:'pause',say:'Musiken är pausad.'};
+  if(/^(spela|fortsätt) (musiken|låten)$|^spela$/.test(s))return{action:'media',cmd:'play',say:'Musiken spelar.'};
+  if(/^(nästa|byt) (låt|spår)/.test(s))return{action:'media',cmd:'next',say:'Nästa låt.'};
+  if(/batteri/.test(s)&&s.length<40)return{action:'battery',say:null};
+  if((m=s.match(/^(?:öppna|starta)\s+(.{2,30})$/)))return{action:'open_app',name:m[1].replace(/^appen\s+/,''),say:null};
+  return null;
+}
+async function runQuick(task,q){
+  const {say,...args}=q;
+  setMode('work');RUN={busy:true,ctrl:new AbortController()};
+  DLG.show({who:'chef',text:'Ett ögonblick…',fast:true});window.OFFICE?.status('chef','Fixar det',1);
+  USEDPHONE=true;let r;try{r=await phone(args)}finally{RUN.busy=false;setMode('home');window.OFFICE?.status('chef','Klar',0,1)}
+  const ok=!String(r).startsWith('FEL')&&!/nekade/.test(r);
+  snd(ok?'done':'ask');
+  DLG.show({who:'chef',text:ok?(say||String(r).split('\n')[0]):`Det gick inte: ${String(r).replace(/^FEL:\s*/,'').slice(0,180)}`,choices:[{label:'Något mer?',icon:'arrow',hl:true,fn:idle}],input:{placeholder:'Nästa uppdrag…',onSubmit:v=>{inp.value=v;start()}}});
+  if(args.action==='open_app'&&ok)return;
+}
 /* ========== Start / körning ========== */
 const inp=$('#inp'),sendB=$('#send'),micB=$('#mic');
 let RUN={busy:false,ctrl:null},CONV=null,CUR=null,T0=0,TIV=null,PH=0;
 function setMode(m){document.body.classList.toggle('home',m==='home');document.body.classList.toggle('working',m==='work')}
 async function start(){
   const task=inp.value.trim();if(!task||RUN.busy)return;
+  if(HASPHONE){const q=quickCmd(task);if(q){inp.value='';autosize();return runQuick(task,q)}}
   if(!hasKey()){INTRO_TASK=task;return intro('key')}
   inp.value='';autosize();
   RUN={busy:true,ctrl:new AbortController()};PH=0;setPhase(0);USEDPHONE=false;
