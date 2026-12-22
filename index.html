@@ -494,7 +494,7 @@ async function callProvider(p,messages){
       const contents=[];for(const m of messages){if(m.role==='system')continue;const role=m.role==='assistant'?'model':'user';const last=contents[contents.length-1];if(last&&last.role===role)last.parts[0].text+='\n\n'+m.content;else contents.push({role,parts:[{text:m.content}]})}
       payload={systemInstruction:{parts:[{text:sysTxt}]},contents,generationConfig:{temperature:.4}};
     }
-    let r;try{r=await tfetch(url,{method:'POST',headers:hdr,body:JSON.stringify(payload)},120000)}
+    let r;try{r=await tfetch(url,{method:'POST',headers:hdr,body:JSON.stringify(payload)},50000)}
     catch(e){if(isAbort(e))throw e;if(a<3){sys(`${P.name}: ${e.name==='AbortError'?'svarade inte i tid':'nätverksfel'} – försöker igen…`);await sleep(2500*(a+1));continue}throw e}
     if(r.status===429||r.status===503||r.status===502){
       const et=r.status===429?await r.text().catch(()=>''):'';
@@ -570,6 +570,16 @@ async function pickModel(p,lite){
   }catch{return null}
 }
 let WAITEL=null;
+async function testProviders(){
+  const out=[];
+  for(const p of provAuto()){
+    const t0=Date.now();let r;
+    try{RUN.ctrl=RUN.ctrl||new AbortController();const c=await callProvider(p,[{role:'system',content:'Svara kort.'},{role:'user',content:'Svara bara ordet: ok'}]);r=`fungerar (${((Date.now()-t0)/1000).toFixed(1)} s, modell ${S.models[p]})`}
+    catch(x){r='FEL: '+String(x.message).slice(0,160)}
+    out.push({p:PROV[p].name,r});
+  }
+  return out;
+}
 async function llm(messages,useRes){
   const stop=waitStart();
   try{
@@ -1050,6 +1060,7 @@ function md(src){
 function _old_dl(name,content){const mime=/\.json$/i.test(name)?'application/json':/\.csv$/i.test(name)?'text/csv':/\.html?$/i.test(name)?'text/html':'text/plain';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 
+const APPV='2.4';
 
 /* ========== Telefonbrygga (Android-appen) ========== */
 const HASPHONE=!!window.Phone;
@@ -1330,6 +1341,9 @@ function openSettings(){
   const opt=(v,l)=>`<option value="${v}"${S.provider===v?' selected':''}>${l}</option>`;
   const mod=(p,l)=>`<div class="fld"><label>${l}</label><input id="m_${p}" value="${esc(S.models[p])}"></div>`;
   openSheet(`${shHead('Anpassa','Inställningar')}<div class="sbody">
+  <div class="grp">Felsökning</div>
+  <button class="btn press" id="s_test">${ico('spark')} Testa AI-anslutningen</button><div id="s_testOut" class="card" style="margin-top:8px;display:none"></div>
+  <p class="hint" style="margin-top:.6rem">Version ${APPV}${window.Phone?' · Android-app '+Phone.version():''}</p>
   <div class="grp">Kontorets stil</div>
   ${conceptPicker()}
   <div class="grp">Visning</div>
@@ -1370,6 +1384,8 @@ function openSettings(){
   drawMem();
   $('#memAdd').onclick=()=>{const v=$('#memNew').value.trim();if(v){MEM.push(v);saveMem();$('#memNew').value='';drawMem()}};
   $('#s_intro').onclick=()=>{closeSheet();openIntro(0)};
+  $('#s_test').onclick=async()=>{const o=$('#s_testOut');o.style.display='';if(!hasKey()){o.innerHTML='<div class="mem"><span>Ingen AI-nyckel inlagd.</span></div>';return}o.innerHTML='<div class="mem"><span>Testar…</span></div>';
+    const res=await testProviders();o.innerHTML=res.map(x=>`<div class="mem"><span><b>${x.p}</b><br><small style="color:${x.r.startsWith('FEL')?'var(--err)':'var(--acc2)'}">${esc(x.r)}</small></span></div>`).join('')};
   $('#r_pick').onclick=async()=>{
     const box=$('#r_list');box.innerHTML='<p class="hint">Hämtar modeller…</p>';
     let list=[];try{const r=await fetch('https://openrouter.ai/api/v1/models');list=(await r.json()).data||[]}catch{box.innerHTML='<p class="hint">Kunde inte hämta listan.</p>';return}
